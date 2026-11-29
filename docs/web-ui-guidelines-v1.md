@@ -870,12 +870,12 @@ mou 달력에서 이 이유로 죽어 있던 선언 **4종**(전부 계산값으
     둘 다 `text-foreground` — `text-body` 는 평문 3차에만 허용된다.
     **실행 버튼과 짝을 이루는 거절 버튼**(확인 다이얼로그·인라인 확인 줄의 「취소」·「닫기」·「계속 쓰기」)도 단독 2차다 — 톤 색 테두리
     (`maria-green`) + `text-foreground`(v1.81, 사용자 결정 2026-11-25 · 판단 페이지 결정 5 가). 근거: 이 자리 규격의 사유(한 카드에 수십 개가 겹침)가
-    한 번 나오는 거절 버튼에는 성립하지 않는다. ⚠ **미이행**: 정본 `@maria/modal`(`BTN_SECONDARY` · 미저장 확인 줄 「계속 쓰기」)과 그 설치본(popo·mou·labs)이
-    아직 식별 테두리다. 앱 쪽은 글자가 리터럴 「취소」인 `<button>` 의 테두리 분포가 `border-input` 13 · 장식 테두리 `border-default` 9 · 톤 색 2 다
+    한 번 나오는 거절 버튼에는 성립하지 않는다. **이행(v1.86, 2026-11-29)**: 정본 `@maria/modal`(`BTN_SECONDARY` · 미저장 확인 줄 「계속 쓰기」)과
+    그 설치본(popo·mou·labs)은 톤 색 테두리로 바뀌었다(maria-ui `4f6f945` · mou `48ca47c` · labs `edc7616` · popo `3def2ad`). popo `VideoSection` 의
+    `CHOICE_BTN_SECONDARY`(「기존 처리 기다리기」)는 거절이 아니라 §1-8 「행동 선택 창」의 한 행동이라 이 항이 아니라 단독 중립 2차로 고쳤다(같은 커밋).
+    ⚠ **미이행**: 앱 쪽에서 글자가 리터럴 「취소」인 `<button>` 의 테두리 분포는 `border-input` 13 · 장식 테두리 `border-default` 9 · 톤 색 2 다
     (2026-11-25 집계). 이 22곳은 **역할 확인 후보**이고(일반 편집 폼의 취소도 섞여 있다), 확인 게이트 거절의 미이행 수는 아직 확정하지 않았다. 장식 테두리는
-    어느 역할이든 식별 하한(3.0) 미달이다. popo `VideoSection` 의 `CHOICE_BTN_SECONDARY`(「기존 처리 기다리기」)는 거절이 아니라 §1-8 「행동 선택 창」의
-    한 행동이므로 이 항이 아니라 단독 중립 2차의 미이행이다(같은 파일의 「상태 불명」 갈래는 `ConfirmDialog` 라 설치본 재동기로 함께 해소).
-    이행 = maria-ui 정본 → 설치본 재동기 → 앱 인라인 자리 순서(배포 승인 필요 회차).
+    어느 역할이든 식별 하한(3.0) 미달이다. 남은 이행 = 앱 인라인 자리(배포 승인 필요 회차).
   - **높이**는 §1-10 「높이」의 작은 단계(32px)다. 아이콘 상자와 작은 글자 상자가 한 줄에 섞여도 높이가 같다.
   - **정하지 않은 것(정직 표기)**: ~~비활성 투명도 값~~ → v1.72 에서 정했다(`opacity-50` — 위 「대비 하한」 절) · 아이콘 상자 부품화(popo `IconButton`
     은 획 1.6 이라 §1-2 밖 — 지금 부품으로 올리면 그 결함이 정본이 된다). 아이콘 공급은 §1-2 그대로 `lucide-react`(`@maria/icon`)다 — sns 가
@@ -1164,7 +1164,7 @@ mou 달력에서 이 이유로 죽어 있던 선언 **4종**(전부 계산값으
   (`btn-emphasis-fg`=#FFF — 아이보리 아님) · 경고 톤 `state-warning-fg`(+hover 는 전용
   토큰 `state-warning-fg-hover`) · 취소 버튼 = §1-4 중립 2차(톤 색 테두리 `maria-green` — 짝 놓인 거절 버튼, v1.81) · 사유 입력 외곽선 =
   `border-input`(입력칸 식별 테두리). (v1.80 까지 이 줄은 취소 버튼도 `border-input` 으로 적어 §1-4 「`border-input` 은 카드 안 반복 조작에서만」과
-  충돌했다 — 정본 구현은 아직 `border-input` 이라 미이행, §1-4 「카드 안 반복 조작」 항.)
+  충돌했다 — 정본 구현은 v1.86(2026-11-29, maria-ui `4f6f945`)에 톤 색 테두리로 이행, §1-4 「카드 안 반복 조작」 항.)
 - 한글 사유 입력의 Enter 는 **IME 조합 확정 Enter 를 제출로 오인하지 않는다**
   (isComposing 가드 — 정본에 포함, 지우면 modal-canonical 이 잡는다).
 - 다이얼로그는 "떠 있는 층"이라 그림자 허용(§3 의 카드 shadow 금지와 다른 층위 —
@@ -3290,6 +3290,9 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.86 (2026-11-29)**: **결정 5 정본·설치본 이행 기록**(문구만 · 값·검사·규칙 변경 0) — §1-4 「짝 놓인 거절 버튼」 항과 §1-5 취소 버튼 줄의 「미이행」을
+  이행으로 정정(maria-ui `@maria/modal` `4f6f945` · 설치 3앱 mou `48ca47c` · labs `edc7616` · popo `3def2ad`, popo `CHOICE_BTN_SECONDARY` 포함 ·
+  Codex 4b P1 0 · 이행 뒤 ui-audit 세 앱 `modal-canonical`·`action-tone` PASS). 앱 인라인 「취소」 역할 확인 후보 22곳은 미이행 그대로.
 - **v1.85 (2026-11-26)**: **§1-19 입력칸 정본 부품 `@maria/phone-input` 신설**(마기 3자 평가 · mou·hub 공용 칸 + labs 인라인 = 같은 커서 처리 세 벌을 한 벌로) ·
   「인정하는 구현 모양」의 앱 안 공용 칸 항목 → 정본 부품 · forms 설문 칸 = 앱 보유 형제(나라 분기 · 흡수 계기 명시) · 검사 `phone-input-canonical(static)`
   (hub·labs·mou required) · 정본 동작 시험 `tests/phone-input.test.tsx` · 정본 lib 가 `toDomesticDigits`·`caretAfterDigits` 를 내보낸다(mou·hub 사본 제거).
