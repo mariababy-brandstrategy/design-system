@@ -142,9 +142,11 @@
 > `docs/census/a8/round8/`): 360px hub 에서 온전히 보이는 탭이 0/6 → **3/6**, 768px 에서는 7곳 모두 메뉴 전부가
 > 보인다. 대가는 1024px 미만에서 머리글이 64 → 96px(360×640 화면의 10% → 15%)로 커지는 것이고, 그 때문에
 > 앵커 보정이 `scroll-pt-28` 로 바뀌었다.
-> ui-audit `header-narrow` 가 배치 클래스(조건 분기마다)를 검사하고, 스크롤 동작(`revealTab`·`revealFocusedTab`·활성 탭 효과 본문)은
-> 정본 머리글 본체(`AppHeaderShell`)와 구문 트리가 같은지 본다(주석·공백 무시). v1.11 부터 hub 도 본체를 byte 사본으로 받아(§6.4)
-> 1차 그물은 byte 대조(`app-header-shell-canonical`)이고, 이 구문 판정은 hub 전환을 운영에서 확인한 뒤 걷을 두 번째 그물이다.
+> 지키는 장치(v1.12): 7앱이 본체를 byte 그대로 받으므로(§6.4) 사본은 ui-audit `app-header-shell-canonical` 이 정본과 같은지 본다.
+> 정본 자신은 maria-ui `tests/app-header.test.tsx` 가 지킨다 — 배치 클래스(nav · 그 직접 부모 줄 · 같은 줄의 우측 묶음, 로딩 중과
+> 로그인 뒤 두 상태)는 렌더 시험으로, 포커스 따라가기·활성 탭 노출은 동작 시험으로 본다. 활성 탭 노출 연결은 ui-audit
+> `header-active-scroll` 도 정본과 구문 트리를 대조한다. 배치를 정적으로 추론하던 `header-narrow` 는 hub 손복사 시절의
+> 두 번째 그물이었고, hub 전환을 운영에서 확인한 뒤 걷었다.
 
 ## 3. 구조
 
@@ -180,6 +182,10 @@
 > 아래 코드는 레지스트리 밖에서 시각 규칙을 읽기 위한 참조다. 탭 넘침 스크롤 그림자(§2)도 정본에 포함돼 있다.
 > 1차 메뉴 밖 하위 흐름이 어느 탭에 속하면 그 탭 항목의 `alsoActiveOn`(경로 배열 · 정확히 일치)으로 활성을 표시한다(v1.11 — hub `/request` → 물품 탭).
 > 의존성: `next/link`, `clsx` 또는 `cn`, 본문 max-width를 props로 노출 가능.
+> 색 별칭 전제(v1.12): `@maria/tokens` 는 CSS 변수만 설치한다. 머리글이 그려지는 화면에 실리는 앱 CSS 의 `@theme` 에
+> `--color-maria-green` · `--color-maria-green-300` · `--color-text-on-dark`(각각 같은 이름의 토큰 변수) 별칭이 있어야
+> `bg-maria-green`·`text-maria-green-300`·`bg-text-on-dark` 같은 클래스가 만들어진다. 없으면 빌드 오류 없이 띠·탭 색만 빠진다
+> (2026-12-03 기준 7앱 모두 있음 · forms 는 직원 표면 CSS).
 
 ```tsx
 import Link from "next/link";
@@ -518,3 +524,7 @@ claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(�
   ui-audit: `app-header-shell-canonical`(7앱 required) · `app-header-wired`(본체를 JSX 로 쓰는 파일이 있고 본체 밖 어느 파일에도 녹색 띠 `<header>` 가 없는가 — 도달 경로 추론은 Codex 4b 회차마다 새로 뚫려 걷었다) 신설 ·
   `header-narrow` 의 스크롤 동작 판정 기준을 본체로 옮김(hub 몫은 운영 확인 뒤 별도 묶음에서 걷는다) · hub 배선 고정 시험 `scripts/test-header-wiring.mjs` 신설.
   화면 변화: hub 게이트 OFF(로컬·Preview·롤백) 좁은 폭 첫 줄이 우측 묶음 최소 높이만큼 24 → 32px(게이트 ON 과 같아짐) — 그 밖 0.
+- **v1.12 (2026-12-03)**: **감사 정리 — 문서만 바뀌고 화면·코드 규격은 그대로다**(A8 10차 후속 묶음 · maria-ui 원장 `docs/census/a8/round10/` §4).
+  ui-audit `header-narrow` 를 걷었다(마기 결론 4 — hub 전환을 운영에서 확인한 뒤). 7앱이 본체를 byte 그대로 받아 그 판정이 앱마다 보던
+  파일은 정본 사본뿐이었고, 정본 자신의 배치 클래스는 maria-ui `tests/app-header.test.tsx` 렌더 시험으로 옮겼다(§2 「지키는 장치」).
+  §4 에 `@theme` 색 별칭 3개 전제를 적었다(`@maria/tokens` 는 CSS 변수만 설치한다 — 별칭이 없으면 빌드 오류 없이 색만 빠진다).
