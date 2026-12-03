@@ -2068,12 +2068,17 @@ CTA** 에서만 목적어 포함 서술형("제작 의뢰 접수하기") 을 허
    편입). 설치본이 갈라지면 언제나 설치본 쪽 위반이다 — 앱에서 고치지 말고 정본을 고친 뒤
    재동기한다(maria-ui AGENTS.md 절차).
 2. **hub 이식 대장** — hub 는 components.json 부재 + `(bare)` 레이아웃 구조 제약으로 정본을
-   직수입하지 못하는 **시각 이식본** 3파일을 가진다: `site-header.tsx`(← app-header) ·
-   `auth-primitives.tsx` · `user-menu.tsx`. byte 대조가 원리상 불가하므로 검사가 아니라
-   **절차 의무**다: 위 3항목의 정본을 고치면 hub 이식본에 수동 반영하고, 반영 커밋에 이 절을
+   직수입하지 못하는 **시각 이식본** 2파일을 가진다: `auth-primitives.tsx` · `user-menu.tsx`.
+   byte 대조가 원리상 불가하므로 검사가 아니라
+   **절차 의무**다: 위 2항목의 정본을 고치면 hub 이식본에 수동 반영하고, 반영 커밋에 이 절을
    인용한다. 표시 규칙은 정본과 일치시킨다(2026-08-26 user-menu 이름 폴백 3단
-   metaName→unsafeName→firstName 수렴). hub 가 byte 동일을 유지하는 2파일(brand-logo·
-   auth-otp-help kebab 사본)은 이식이 아니라 손복사 설치본 — 1번 검사 대상이다.
+   metaName→unsafeName→firstName 수렴). hub 가 byte 동일을 유지하는 파일(머리글 본체
+   `AppHeaderShell.tsx` · `BrandLogo.tsx` · auth-otp-help kebab 사본 등)은 이식이 아니라 손복사 설치본 — 1번 검사 대상이다.
+   ↳ **머리글은 v1.90(2026-12-03, A8 10차 · 마기 3자 합의)에 이 대장에서 빠졌다.** 정본을 Clerk 를 모르는 본체
+   `@maria/app-header-shell` 과 Clerk 감싸개 `@maria/app-header` 로 갈라, hub 도 본체를 byte 그대로 받고
+   `site-header.tsx` 는 메뉴 목록·「내 접수 내역」·게이트별 사용자 메뉴만 넣는 앱 감싸개가 됐다(헤더 문서 v1.11 §6.4).
+   SSO 게이트(`AUTH_ENABLED`) OFF 롤백 경로는 그대로다. 본체를 쓰고 손머리글이 남지 않았는지는 `app-header-wired(static)` 이 본다(본체 밖 어느 파일에도 녹색 띠 `<header>` 금지).
+   hub 의 레이아웃 → 감싸개 → 본체 배선은 hub `scripts/test-header-wiring.mjs` 가 고정한다.
 3. **신설 항목 2** —
    `@maria/sign-out-block`: 로그인/게이트 화면 공용 로그아웃. 행위 계약 = 실패 시 pending
    복구("로그아웃 중…" 고착 금지)·실패 라벨 재시도. 문구·상태 전이는 정본이 정하고 시각은
@@ -2101,8 +2106,8 @@ CTA** 에서만 목적어 포함 서술형("제작 의뢰 접수하기") 을 허
    class-merge 가 실제로 필요해지는 시점에 재신설한다.
 5. **헤더 소비 3갈래(성문)** — ① layout 직접 사용(mou·labs) ② **앱 래퍼**(console `Header.tsx`·
    popo `Header.tsx`·sns `site-header.tsx` — nav 항목·역할 로직을 주입하는 자리, 정본 계약
-   "앱-고유는 props"의 정상 사용) ③ hub 이식(2번). 셋 다 규격 내 — 래퍼를 중복으로 세지
-   않는다.
+   "앱-고유는 props"의 정상 사용) ③ hub 감싸개(`site-header.tsx` — v1.90 부터 이식본이 아니라 본체
+   `AppHeaderShell` 을 직접 쓰는 앱 감싸개, 2번). 셋 다 규격 내 — 래퍼를 중복으로 세지 않는다.
 6. **존치 성문(통일하지 않는 것)** — 날짜 입력은 **셸과 격자를 나눈다**(v1.73, 2026-11-03 개정 — 원형 달력
    전 제품 적용 사용자 결정 · 마기 1·2차). **격자**(칸·머리글·상태)는 `@maria/calendar` 하나로 공유하고(§1-4
    「달력 날짜 칸의 규격」), **셸**(입력 방식·값 형식·업무 제한)은 결정 이력이 있는 두 갈래로 존치한다:
@@ -3311,6 +3316,13 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.90 (2026-12-03)**: **§1-11 — hub 머리글을 이식 대장에서 빼고 정본 본체로 수렴**(A8 10차 · 마기 3자 합의 · 사용자 결정 필요 없음 —
+  「공용 머리글은 정본에서 함께」 기존 결정의 적용 · 종합 = maria-ops-archive `handoffs/design-census/magi-20261203-hub-header-converge/synthesis.md`).
+  정본 머리글을 Clerk 를 모르는 본체 `@maria/app-header-shell` 과 Clerk 감싸개 `@maria/app-header`(6앱 호출부 불변)로 갈랐다.
+  hub 는 본체·`BrandLogo.tsx`(옛 `brand-logo.tsx` 개명)를 byte 사본으로 받고 `site-header.tsx` 는 앱 감싸개가 됐다 — 이식 대장 3 → 2파일.
+  SSO 게이트 OFF 롤백 경로는 그대로다. 검사: `app-header-shell-canonical`(hub required) · `app-header-wired`(본체를 쓰는가 · 본체 밖 손머리글 0) 신설.
+  화면 변화: hub 게이트 OFF(로컬·Preview·롤백) 좁은 폭 첫 줄이 우측 묶음 최소 높이만큼 24 → 32px(게이트 ON 과 같아짐) — 그 밖 0.
+  헤더 문서 v1.11 과 짝.
 - **v1.89 (2026-12-03)**: **§1-12 — forms 직원 표면 앵커 보정 값을 짝으로**(헤더 문서 v1.10 좁은 화면 배치에 따른 값 추종 · 규칙 변경 0).
   1024px 미만에서 사내 머리글이 64 → 96px 가 되어 `html:has(.staff-root)` 의 `scroll-padding-top` 을 기본 `7rem` + `@media (min-width: 64rem)` 안 `5rem`(다른 앱과 같은 여유 16px — 종전 `4rem` 은 여유가 없었다)
   으로 바꿨다. 검사 `shell-surface(static)` 의 표면 여백 판정이 짝을 요구한다(maria-ui `scripts/ui-audit-header-narrow.mjs`).

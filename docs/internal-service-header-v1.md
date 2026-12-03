@@ -126,6 +126,7 @@
 >   달라지지 않게 하기 위해서다. 좁은 화면에서 Tab 은 둘째 줄 메뉴를 지나 첫 줄 오른쪽으로 돌아간다.
 > - **로그인 확인 전에도 메뉴 줄 자리를 잡는다.** `gateNavOnAuth` 앱은 로그인이 확인된 뒤에 탭이 그려지는데,
 >   자리가 없으면 그 순간 본문이 32px 밀려 내려간다. 미로그인으로 판정되면 자리를 걷는다.
+>   자리만 잡은 빈 메뉴 줄은 `aria-hidden` 으로 접근성 트리에서 숨기고, 탭이 그려지면 속성 자체를 뺀다(v1.11 — 빈 탐색 영역을 읽지 않게).
 >   같은 이유로 **우측 묶음에 최소 높이 32px(`min-h-8`)** 를 준다 — UserMenu 는 로그인 확인 전에 아무것도 그리지 않아,
 >   첫 줄이 브랜드 높이(24px)였다가 메뉴가 뜨는 순간 32px 로 커지며 본문이 8px 밀린다(2026-12-03 hub 실측).
 > - 버린 안: 「메뉴」 버튼 뒤로 접기(펼침 메뉴 — 이동이 두 번 누르기가 되고 열림 상태·포커스 가두기·바깥 클릭 닫기가
@@ -142,7 +143,8 @@
 > 보인다. 대가는 1024px 미만에서 머리글이 64 → 96px(360×640 화면의 10% → 15%)로 커지는 것이고, 그 때문에
 > 앵커 보정이 `scroll-pt-28` 로 바뀌었다.
 > ui-audit `header-narrow` 가 배치 클래스(조건 분기마다)를 검사하고, 스크롤 동작(`revealTab`·`revealFocusedTab`·활성 탭 효과 본문)은
-> 정본 AppHeader 와 구문 트리가 같은지 본다(주석·공백 무시) — hub 손복사본(§6.4)은 byte 대조 밖이라 이 검사가 유일한 그물이다.
+> 정본 머리글 본체(`AppHeaderShell`)와 구문 트리가 같은지 본다(주석·공백 무시). v1.11 부터 hub 도 본체를 byte 사본으로 받아(§6.4)
+> 1차 그물은 byte 대조(`app-header-shell-canonical`)이고, 이 구문 판정은 hub 전환을 운영에서 확인한 뒤 걷을 두 번째 그물이다.
 
 ## 3. 구조
 
@@ -170,17 +172,20 @@
 
 ## 4. 카피 가능 코드 (React + Tailwind 4)
 
-> **정본 구현 = maria-ui 비공개 레지스트리 `@maria/app-header`**(`registry/components/AppHeader.tsx`,
-> 4앱 byte-identical 소비, `registryDependencies`로 `@maria/user-menu` 동반). 신규 앱은
-> `shadcn add @maria/app-header`로 설치하는 것이 원칙이고, 아래 코드는 레지스트리를 쓸 수 없는
-> 예외 상황(예: Clerk 없는 앱 — §6.4)용 참조다. 탭 넘침 스크롤 그림자(§2)도 정본에 포함돼 있다.
+> **정본 구현 = maria-ui 비공개 레지스트리 두 항목**(v1.11 — 2026-12-03 분리):
+> `@maria/app-header-shell`(`registry/components/AppHeaderShell.tsx`) = **화면 전부를 그리는 본체**, Clerk 를 import 하지 않는다 ·
+> `@maria/app-header`(`registry/components/AppHeader.tsx`) = `useUser()` 로그인 상태와 정본 UserMenu 를 본체에 넣는 **Clerk 감싸개**
+> (`registryDependencies` 로 본체·`@maria/user-menu` 동반). 신규 앱은 `shadcn add @maria/app-header` 로 설치하는 것이 원칙이고,
+> ClerkProvider 가 없을 수 있는 앱은 본체만 받아 앱 감싸개를 둔다(§6.4). 7앱 모두 본체를 byte 그대로 쓴다.
+> 아래 코드는 레지스트리 밖에서 시각 규칙을 읽기 위한 참조다. 탭 넘침 스크롤 그림자(§2)도 정본에 포함돼 있다.
+> 1차 메뉴 밖 하위 흐름이 어느 탭에 속하면 그 탭 항목의 `alsoActiveOn`(경로 배열 · 정확히 일치)으로 활성을 표시한다(v1.11 — hub `/request` → 물품 탭).
 > 의존성: `next/link`, `clsx` 또는 `cn`, 본문 max-width를 props로 노출 가능.
 
 ```tsx
 import Link from "next/link";
 import { useEffect, useRef, type FocusEvent } from "react";
 import { cn } from "@/lib/utils";
-import BrandLogo from "./brand-logo"; // 마리아 워드마크 — @maria/brand-logo
+import BrandLogo from "./BrandLogo"; // 마리아 워드마크 — @maria/brand-logo
 import UserMenu from "./user-menu"; // 별도 패턴 — UserMenu v1 문서 참조
 
 type Tab = { href: string; label: string; key: string };
@@ -388,23 +393,31 @@ export function PageShell({
 
 ### 6.4 Clerk 게이트 앱 (hub)
 
-인증 게이트(env)가 꺼지면 ClerkProvider 자체를 렌더하지 않는 앱은 정본 AppHeader를
-그대로 쓸 수 없다(정본은 `useUser()`를 무조건 호출 → Provider 없으면 크래시). 이 경우
-**시각 사양(§2)을 그대로 복제한 이식본**을 만들고 UserMenu만 `next/dynamic`으로 렌더될
-때만 로드한다. 적용형: hub `components/site-header.tsx` (2026-07-30).
+인증 게이트(env)가 꺼지면 ClerkProvider 자체를 렌더하지 않는 앱은 Clerk 감싸개 `AppHeader` 를
+쓸 수 없다(감싸개는 `useUser()`를 무조건 호출 → Provider 없으면 크래시). 이 경우 **본체 `@maria/app-header-shell` 을
+그대로 받고, 앱 감싸개가 사용자 메뉴를 게이트가 켜졌을 때만 넣는다**(UserMenu 는 `next/dynamic` 으로 렌더될 때만 로드 —
+게이트 OFF 에서는 머리글이 사용자 메뉴를 그리지 않아 Clerk 훅을 부르지 않는다 · hub 루트 layout 의 Clerk import 는 이 구조 전부터 있어
+번들 청크 자체가 빠진다는 보장은 아니다). 게이트가 꺼져도 같은 본체를 그린다 — 게이트 OFF 는 롤백 경로이자
+로컬·Preview 의 평소 모드라, OFF 전용 간이 머리글을 두면 측정 경로가 운영과 다른 코드를 그리게 된다.
+적용형: hub `components/site-header.tsx`(메뉴 목록 · 「내 접수 내역」 · 게이트별 사용자 메뉴만 가진 감싸개, v1.11).
 
-워드마크도 같은 사정이다. hub 에는 `components.json` 이 없어 `shadcn add` 를 쓸 수 없으므로
-`@maria/brand-logo` 정본을 `components/brand-logo.tsx` 로 **복사**한다(byte-identical).
-BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하다 — components.json 을
-갖춘 앱이라면 그냥 설치하면 된다.
+> v1.11(2026-12-03, A8 10차 · 마기 3자 합의) 이전에는 hub 가 **시각 사양을 손으로 복제한 이식본**을 썼다. 정본이 바뀔 때마다
+> 손으로 따라와야 했고, 감사도 byte 대조 대신 추론 판정(구문 트리)에 기대야 했다. 장애물은 Clerk 하나였으므로 정본을
+> Clerk 를 모르는 본체와 Clerk 감싸개로 갈라 해소했다. 버린 안: 롤백 경로 철거 · 게이트 OFF 에도 ClerkProvider 상시 ·
+> 한 파일 안 조건부 훅 · OFF 전용 간이 머리글 · 7앱이 새 Clerk 래퍼를 쓰는 모양(6앱 호출부 변경) · `activeHref` prop.
 
-> ⚠️ 이식본은 정본이 바뀌어도 **자동으로 따라오지 않는다.** 정본을 고쳤으면 hub 도 같이
-> 고치고, `node scripts/ui-audit.mjs --static-only --app hub` 로 확인한다(2026-07-31 부터
-> hub 는 ui-audit 대상이다). 파일 사본은 `shasum` 으로 정본과 대조한다.
-> 좁은 화면 배치(v1.10)는 이식본에도 그대로 들어간다 — 배치 클래스는 ui-audit `header-narrow` 가 byte 대조 대신 구문 트리로 검사한다
-> (hub 우측의 「내 접수 내역」은 접지 않는다). **스크롤 동작 세 곳(`revealTab`·`revealFocusedTab` 함수와 `aria-current` 를 찾는 효과 본문)은
-> 정본 원문 그대로 옮긴다** — 타입 단언 하나도 바꾸지 않는다. 감사가 정본과의 구문 트리 일치로 보기 때문이다(동작 의미를 정적으로
-> 추론하는 판정은 Codex 4b 세 차례 변이마다 새로 뚫려 2026-12-03 정본 일치로 바꿨다).
+hub 에는 `components.json` 이 없어 `shadcn add` 를 쓸 수 없으므로 본체 `components/AppHeaderShell.tsx` 와
+워드마크 `components/BrandLogo.tsx`(본체가 `./BrandLogo` 를 상대 경로로 부른다 — v1.11 에 옛 `brand-logo.tsx` 에서 개명)를
+**복사**한다(byte-identical). 둘 다 Clerk 와 무관하다.
+
+> ⚠️ 복사본은 정본이 바뀌어도 **자동으로 따라오지 않는다.** 정본을 고쳤으면 hub 에도 다시 복사하고
+> `shasum` 으로 대조한 뒤 `node scripts/ui-audit.mjs --static-only hub` 로 확인한다. ui-audit 이
+> `app-header-shell-canonical`(byte 대조 · hub required)과 `app-header-wired`(본체를 JSX 로 쓰는 파일이 있고, 본체 밖 **어느 소스 파일에도** 녹색 띠 `<header>` 가 없는가 —
+> 쓰지 않는 옛 손머리글 파일도 FAIL 이니 지운다 · `<header>` className 에는 변형을 붙인 것까지 녹색 배경 토큰을 두지 않는다 ·
+> 머리글이 화면에서 통째로 사라지는 회귀는 이 검사의 대상이 아니다)로 지킨다.
+> hub 의 실제 배선(레이아웃 → `site-header` → 본체 · 게이트 OFF 경로의 Clerk 비호출)은 hub `scripts/test-header-wiring.mjs`(`pnpm test`)가 두 파일의 모양을 고정해 지킨다
+> (의미 추론이 아니라 허용 모양 고정 — 감싸개 구조를 바꾸면 이 시험도 같이 고친다).
+> 머리글 마크업·스크롤 동작은 본체 몫이라 hub 감싸개에서 고치지 않는다.
 
 ### 6.5 헤더 링크 prefetch 를 꺼야 하는 앱 (labs)
 
@@ -430,7 +443,7 @@ BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하�
 | console | console.maria-baby.com | Console | `max-w-7xl` | 통합 어드민 |
 | popo-studio | popo-studio.maria-baby.com | Studio | `max-w-7xl` | 미디어 생성 |
 | mou-admin | mou-admin.maria-baby.com | MOU | `max-w-7xl` | 진료 접수 (토큰 클래스명만 `on-dark` 등으로 다름, 값 동일) |
-| hub | hub.maria-baby.com | Hub | `max-w-7xl` | 분원 허브. Clerk 게이트 이식본(§6.4) — 정본 파일을 직수입하지 않으므로 워드마크도 사본(`components/brand-logo.tsx`, 정본과 byte-identical)이다. 정본이 바뀌면 **손으로 따라와야** 하고, 그 드리프트는 ui-audit 이 잡는다. 좁은 콘텐츠 페이지(자료실·신청 등)의 `max-w-4xl` 본문 컬럼은 §3 위반 아님(페이지 내부 컬럼 폭) |
+| hub | hub.maria-baby.com | Hub | `max-w-7xl` | 분원 허브. Clerk 게이트 앱(§6.4) — 본체 `AppHeaderShell.tsx`·워드마크 `BrandLogo.tsx` 를 byte 사본으로 받고 `site-header.tsx` 는 앱 감싸개다(v1.11). 정본이 바뀌면 **다시 복사해야** 하고, 그 드리프트는 ui-audit byte 대조가 잡는다. `/request` → 물품 탭 활성은 `alsoActiveOn`. 좁은 콘텐츠 페이지(자료실·신청 등)의 `max-w-4xl` 본문 컬럼은 §3 위반 아님(페이지 내부 컬럼 폭) |
 | sns | sns.maria-baby.com | SNS | `max-w-7xl` | SNS 콘텐츠 제작·발행. `gateNavOnAuth`(로그인 확인 뒤 탭 표시) · 우측 받은 편지함 배지(상한 표기 「9+」). 헤더 높이에 붙는 저장 실패 안내 띠 = `sticky top-24 lg:top-16`(v1.10) |
 | forms | forms.maria-baby.com (직원 표면 `app/(staff)/`) | 폼 관리 | `max-w-7xl` | 고객만족도 당첨자 선정 화면만 헤더([[web-ui-guidelines-v1]] §1-12 — 공개 설문·당첨자 폼은 셸 적용 대상 부재). 앵커 보정은 루트 `<html>` 이 아니라 표면 CSS `html:has(.staff-root)` 의 짝(`7rem` · `@media (min-width: 64rem)` 안 `5rem`). `linkPrefetch={false}` |
 | labs | labs.maria-baby.com | Labs | `max-w-7xl` | 배양기 보조 모니터링. **운영자 영역(`/`·`/trends`·`/alerts`·`/recipients`)만 헤더** — 공개 토큰 페이지(`/incubators/*`·`/overview/*`)는 Clerk JS 미주입 lean 유지라 헤더 비대상. `linkPrefetch={false}`(§6.5 — DB wake 방지) |
@@ -438,7 +451,7 @@ BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하�
 **5앱 전수 적용 완료(2026-07-31)** — 헤더 계약(워드마크 브랜드·`sticky top-0 z-40`·`scroll-pt-20`·
 활성 탭 `aria-current`)이 5앱 모두에 들어갔고, 5앱 모두 ui-audit 대상이다.
 **좁은 화면 배치(v1.10, 2026-12-03)** — 현재 적용 대상은 claim 을 뺀 7곳(console·popo·mou·labs·sns·forms 직원 표면 =
-정본 설치본 · hub = 이식본)이다. 앵커 보정은 `scroll-pt-28 lg:scroll-pt-20`(forms 는 표면 CSS 의 같은 짝)으로 바뀌었다.
+정본 설치본 · hub = 본체 사본(v1.11 전에는 이식본))이다. 앵커 보정은 `scroll-pt-28 lg:scroll-pt-20`(forms 는 표면 CSS 의 같은 짝)으로 바뀌었다.
 claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(표의 행은 이력으로 남긴다).
 
 서비스명은 **짧은 영문 한 단어**가 원칙이다(2026-07-31 결정) — 워드마크가 이미 "마리아"를 말하고
@@ -497,3 +510,11 @@ claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(�
   1024px 이상의 모습은 v1.9 와 같다. ui-audit: `header-narrow` 신설(배치 클래스 + 스크롤 동작 정본 일치) · `scroll-padding` 이 좁은 값과 lg 값의 짝을 요구
   (옛 정규식은 `lg:scroll-pt-20` 하나만 있어도 통과했다) · forms 표면 CSS 도 짝을 요구. 경계를 앱별로 두는 안
   (prop·컨테이너 쿼리·실행 중 넘침 측정)·펼침 메뉴·줄바꿈은 버렸다(§2 규칙 블록).
+- **v1.11 (2026-12-03)**: **정본을 본체와 Clerk 감싸개로 분리 · hub 머리글 수렴**(A8 10차 · 마기 3자 합의 · 종합 = maria-ops-archive
+  `handoffs/design-census/magi-20261203-hub-header-converge/synthesis.md`). 본체 `@maria/app-header-shell`(화면 전부, Clerk 없음)과
+  감싸개 `@maria/app-header`(`useUser()`·UserMenu 주입 · 6앱 호출부 불변)로 갈랐다(§4). hub 는 본체를 byte 사본으로 받고
+  `site-header.tsx` 는 앱 감싸개다(§6.4 — 손복사 이식본 폐지 · SSO 게이트 OFF 롤백 경로 유지 · 워드마크 사본 `brand-logo.tsx` → `BrandLogo.tsx`).
+  `NavItem.alsoActiveOn` 신설(1차 메뉴 밖 하위 흐름의 활성 탭 — hub `/request`) · 로그인 확인 전 빈 메뉴 줄 `aria-hidden`(§2).
+  ui-audit: `app-header-shell-canonical`(7앱 required) · `app-header-wired`(본체를 JSX 로 쓰는 파일이 있고 본체 밖 어느 파일에도 녹색 띠 `<header>` 가 없는가 — 도달 경로 추론은 Codex 4b 회차마다 새로 뚫려 걷었다) 신설 ·
+  `header-narrow` 의 스크롤 동작 판정 기준을 본체로 옮김(hub 몫은 운영 확인 뒤 별도 묶음에서 걷는다) · hub 배선 고정 시험 `scripts/test-header-wiring.mjs` 신설.
+  화면 변화: hub 게이트 OFF(로컬·Preview·롤백) 좁은 폭 첫 줄이 우측 묶음 최소 높이만큼 24 → 32px(게이트 ON 과 같아짐) — 그 밖 0.
