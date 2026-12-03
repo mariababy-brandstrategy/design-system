@@ -1,5 +1,5 @@
 /*
- * 마리아 디자인 시스템 — 공용 문서 스타일시트 (document-base) v1.2 · 2026-09-22
+ * 마리아 디자인 시스템 — 공용 문서 스타일시트 (document-base) v1.3 · 2026-12-03 (v1.3 = 표 칠 칸 `.tint` · web-ui v1.91 §1-10 「표 칸 여백」)
  *
  * 무엇인가: 토큰을 소비하는 정적 문서(브라우저로 읽고 A4 로 인쇄하는 HTML→PDF)의 공용 규칙.
  *   사내 웹 UI 5단계 계약(AGENTS.md 「문서를 고칠 때」)의 대상이 아니다 — 범위는 AGENTS.md 「문서 레이어」 절.
@@ -8,7 +8,7 @@
  *   2) 스코프 루트 `.doc` 아래에서만 작동한다(<body class="doc"> — quirks 모드 표의 색 상속 때문에 body 여야 한다).
  *      `.doc` 하위 요소 기본값(h1~h4·p·a·목록·표·figure·footer) + opt-in 기구. 전역 리셋 없음.
  *      단 `@page` 는 전역 인쇄 규칙이라 스코프할 수 없다 — 이 파일은 문서 전용이며 앱 번들에 넣지 않는다.
- *   3) opt-in 기구(.sheet .body .sec-head .cont .prose .two .three .kv .tag .note .quote .tbl-wrap .num .nw .wm .cover)는
+ *   3) opt-in 기구(.sheet .body .sec-head .cont .prose .two .three .kv .tag .note .quote .tbl-wrap .num .nw .wm .cover .tint)는
  *      안 쓰면 효과 0.
  *   4) 색은 토큰 이름만 쓴다. 문서별 예외는 base 에 분기를 두지 말고 그 문서의 override 에 사유 주석과 함께 둔다.
  *   5) 인쇄 = A4 · 여백 20mm · 절은 페이지 시작 · 같은 페이지에서 이어지는 절만 `.cont` · 쪽 번호 = 하단 오른쪽(표지 제외).
@@ -117,6 +117,14 @@
 .doc tr:last-child td{border-bottom:1px solid var(--maria-green-100)}
 .doc td.num,.doc th.num{font-variant-numeric:tabular-nums;white-space:nowrap}   /* §1-9 비교되는 숫자 열 */
 .doc .tbl-wrap{overflow-x:auto}   /* §1-6 넓은 표는 페이지가 아니라 자기 컨테이너 안에서 스크롤 */
+/* 칠한 칸·행 = `.tint` 만 쓴다(문서가 따로 칠 클래스를 만들지 않는다). 위 기본값은 왼쪽 0 헤어라인 표라 칠이 들어가면 글자가 칠 끝에 붙는다 —
+   그 표 소속의 행·칸에 `.tint` 가 있으면 그 표의 모든 칸을 좌우 12px 대칭으로 바꾼다(원칙 = web-ui-guidelines §1-10 「표 칸 여백」 v1.91 · 발단 =
+   2026-12-03 판단 페이지·제안서). 감지·적용은 자식 결합자로 그 표 소속만 본다 — 칸 안의 다른 `.tint`(버튼 등)나 중첩 표가 바깥 표를 켜지 않는다.
+   구조 조건은 :where() 로 감싸 특이도를 기본 `.doc td` 와 같게 둔다 — 문서 override(`.doc .record td` 등)가 그대로 이긴다.
+   세로선·외곽선만 있는 표는 자동 전환이 없다 — 그 문서의 override 에서 여백을 준다. */
+.doc :where(table > :is(thead,tbody,tfoot) > tr) > :is(td,th).tint,
+.doc :where(table > :is(thead,tbody,tfoot) > tr.tint) > :is(td,th){background:var(--bg-emphasis)}
+.doc :where(table:has(> :is(thead,tbody,tfoot) > tr.tint, > :is(thead,tbody,tfoot) > tr > :is(td,th).tint) > :is(thead,tbody,tfoot) > tr) > :is(td,th){padding-left:12px;padding-right:12px}
 .doc .nw{white-space:nowrap}
 
 /* ── 그림 ─────────────────────────────────────────────── */
