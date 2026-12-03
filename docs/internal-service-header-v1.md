@@ -23,23 +23,29 @@
 | 활성 탭 글자 | `#1E3131` | `text-maria-green` |
 | 활성 탭 표시(비시각) | 현재 위치 노출 | `aria-current="page"` (비활성은 속성 없음) — **1차 탭뿐 아니라 현재 페이지를 가리키는 모든 헤더 링크** |
 | 좌우 패딩 | 24px | `px-6` |
-| 상하 패딩 | 16px | `py-4` |
-| 좌측 영역 gap | 16px | `gap-4` (구분선 양옆 균형 — 2026-07-31 이전엔 `gap-6`) |
+| 상하 패딩 | 16px (1024px 이상) · 위 16 / 아래 8 (1024px 미만·메뉴 있을 때) | `py-4` · `pt-4 pb-2 lg:pb-4` (v1.10) |
+| 줄 간격 (1024px 미만) | 8px — 첫 줄(브랜드·우측)과 둘째 줄(메뉴) 사이 | `gap-y-2` (v1.10) |
+| 좌측 영역 gap | 16px | `gap-x-4` (구분선 양옆 균형 — 2026-07-31 이전엔 `gap-6` · v1.10 부터 브랜드·구분선·메뉴·우측이 한 줄바꿈 컨테이너의 형제라 `gap-x-4` 하나로 같은 간격을 낸다) |
 | 브랜드 내부 gap | 10px | `gap-2.5` (워드마크↔서비스명) |
 | 우측 영역 gap | 12px | `gap-3` (2026-06-05 claim 수렴에서 4→3, 이때 표 갱신을 빠뜨려 문서만 `gap-4`로 남아 있었다 — 2026-07-31 정정) |
 | 인쇄 시 | 숨김 | `print:hidden` |
 | 탭 넘침 처리 | 가로 스크롤 + 가장자리 스크롤 그림자 | `overflow-x-auto` + local/scroll 그라데이션 (§4 nav 참조) |
+| 좁은 화면 배치 (v1.10) | 1024px 미만 = 메뉴가 머리글 둘째 줄(화면 폭 전체 띠) | 줄 `flex-wrap lg:flex-nowrap` · nav `order-last basis-full grow -mx-6 px-6 lg:order-none lg:basis-auto lg:grow-0 lg:mx-0 lg:px-0` — `grow` 가 있어야 음수 여백만큼 띠가 실제로 넓어져 화면 양 끝에 닿는다 |
 | 활성 탭 자동 노출 | 넘칠 때 현재 탭을 보이는 자리로 | nav 컨테이너 `scrollLeft` 조정 (경로 변경마다, §4 useEffect) |
+| 키보드 포커스 따라가기 (v1.10) | Tab 으로 간 탭을 보이는 자리로 | nav `onFocus` — `:focus-visible` 일 때만 같은 `scrollLeft` 계산 (§4 `revealFocusedTab`) |
 | 스크롤 동작 | 상단 고정 | `sticky top-0 z-40` |
 | 브랜드 | 워드마크 + 서비스명 **둘 다 흰색** | `<BrandLogo trim className="h-[18px] text-white" />` + `text-base font-semibold text-white` |
-| 브랜드↔네비 구분선 | 1px 세로선, 네비 있을 때만 | `h-5 w-px bg-maria-green-300/40` |
-| 헤더 높이 | 64px (py-4 32 + 콘텐츠 32) | — |
+| 브랜드↔네비 구분선 | 1px 세로선, 네비 있을 때만 · 1024px 이상만 (v1.10) | `hidden lg:block h-5 w-px bg-maria-green-300/40` |
+| 헤더 높이 | 64px (1024px 이상 · 메뉴 없는 헤더) · 96px (1024px 미만·메뉴 있을 때 = 위 16 + 32 + 사이 8 + 32 + 아래 8, v1.10) | 앵커 보정 = `<html>` `scroll-pt-28 lg:scroll-pt-20` |
 | 우측 고정폭 요소 | 좁은 화면 분기 필수 | `hidden sm:flex` 등 (§6.1·§6.2) |
 
 > **좁은 화면 규칙(2026-07-31)**: 우측 그룹은 `shrink-0` 이라 **거기 둔 고정폭은 화면이 좁아져도
 > 그대로 자리를 먹는다.** 좌측 그룹은 `min-w-0` 이라 대신 줄어들다가 **폭 0 으로 붕괴**한다 —
 > 워드마크·서비스명·탭이 통째로 사라지고 페이지가 가로로 넘친다(claim 320px 에서 172px 넘침,
 > §6.1 실측). 우측에 고정폭(검색창·보조 링크 묶음)을 둘 땐 **좁은 화면 분기를 함께 둔다.**
+> ↳ v1.10 이후: 1024px 미만에서 첫 줄은 **브랜드 + 우측 묶음뿐**이다. 우측이 그 줄에 안 들어가면
+> 우측이 줄을 바꿔 머리글이 세 줄이 된다(가로 넘침 대신 높이가 커진다 — 앵커 보정 `scroll-pt-28` 을 넘는다).
+> 그래서 좁은 화면 분기 의무는 그대로다. 1024px 이상에서는 메뉴(`min-w-0`)가 줄어들고 브랜드는 남는다.
 > ⚠️ 이 규칙은 **정적 감사로 강제하지 않는다**(의도적 공백). 넘침 여부는 폰트·라벨 길이에 따라
 > 달라져 렌더해야만 알 수 있고, 파일 이름만으로 "헤더 우측에 들어가는 컴포넌트"를 가려낼 수도
 > 없다(hub `print-tools/tool-shell.tsx` 처럼 이름이 걸리는 무관 파일이 오검출된다).
@@ -53,9 +59,13 @@
 >    부모 높이가 헤더 높이와 같으면 이동할 공간이 없어 그냥 같이 스크롤돼 사라진다
 >    (claim의 `print:hidden` 래퍼가 실제로 이 경우였다 — 제거로 해소). 헤더는 본문까지 포함하는
 >    세로 컨테이너의 직접 자식이어야 한다.
-> 2. **`<html>`에 `scroll-pt-20`**(=80px, 헤더 64 + 여유 16). 없으면 `#앵커` 이동·폼 오류 필드
->    포커스·`scrollIntoView()`의 대상이 고정 헤더 뒤로 숨는다. 내부 스크롤 컨테이너를 따로 두는
->    화면은 그 컨테이너에 준다.
+> 2. **`<html>`에 `scroll-pt-28 lg:scroll-pt-20`**(v1.10 — 1024px 미만 112px = 두 줄 헤더 96 + 여유 16 ·
+>    1024px 이상 80px = 헤더 64 + 여유 16). 없으면 `#앵커` 이동·폼 오류 필드 포커스·`scrollIntoView()`의
+>    대상이 고정 헤더 뒤로 숨는다. 내부 스크롤 컨테이너를 따로 두는 화면은 그 컨테이너에 준다.
+>    표면 CSS 로 거는 앱(forms 직원 표면 — [[web-ui-guidelines-v1]] §1-12)은 같은 짝을
+>    `html:has(.staff-root) { scroll-padding-top: 7rem }` + `@media (min-width: 64rem) { … 5rem }` 로 건다(v1.10 전 forms 는 여유 없는 `4rem` 하나였다). 경계는 Tailwind `lg` 와 같은 `64rem` 으로 쓴다 — `1024px` 로 쓰면 브라우저 기본 글꼴을 키운 사용자에게 머리글(rem 경계)보다 여백이 먼저 줄어든다(감사가 `64rem` 만 인정한다).
+>    헤더 높이에 맞춰 붙는 다른 고정 요소(예: sns 저장 실패 안내 띠 `sticky top-24 lg:top-16`)도 같은 경계를 따른다.
+>    ui-audit `scroll-padding` 은 **좁은 값과 lg 값의 짝**을 요구한다(한쪽만 있으면 FAIL).
 
 > **브랜드 규칙(2026-07-31)**: 좌상단은 **앱 이름을 타이핑한 글자가 아니라 마리아 워드마크**다
 > ([[web-ui-guidelines-v1]] §1-1 — 로고는 전용 BI라 어떤 폰트로도 흉내 내면 안 된다).
@@ -102,6 +112,37 @@
 > 375px 에서도 4개가 0% 였다. 도입 후 375px 는 전 경로 100%, 320px 는 74~100% 가 된다.
 > 같은 계산으로 5앱 모두 모바일에서 넘친다(console 8탭 중 320px 에서 1개만 온전히 보임).
 > 이 규칙이 hub 전용 땜질이 아니라 정본에 있는 이유다.
+> ↳ 위 수치는 v1.9 한 줄 배치 기준이다. v1.10 둘째 줄 배치 이후의 수치는 아래 「좁은 화면 배치 규칙」 근거를 본다.
+
+> **좁은 화면 배치 규칙(2026-12-03, 사용자 결정 · v1.10)**: **1024px(Tailwind `lg`) 미만에서는 1차 메뉴가
+> 머리글 둘째 줄로 내려간다.** 첫 줄 = 브랜드(워드마크 + 서비스명) + 우측 묶음(보조 링크·UserMenu),
+> 둘째 줄 = 화면 폭 전체를 쓰는 메뉴 띠다. 둘째 줄에서도 넘치면 지금처럼 가로 스크롤 + 가장자리 그림자 +
+> 활성 탭 자동 노출이 그대로 동작한다. 1024px 이상의 모습은 v1.9 와 같다(1280px 화면 그림이 바이트까지 같음).
+> - **경계는 `lg` 하나다.** 앱마다 경계를 다르게 두는 prop·컨테이너 쿼리·실행 중 넘침 측정은 쓰지 않는다
+>   — 메뉴가 한 줄에 다 들어가는 최소 폭이 앱마다 306~850px 로 달라도, 경계가 여럿이면 문서·검사·앵커 보정이
+>   경계마다 늘어난다(2026-12-03 마기 3자 합의).
+> - **구분선은 1024px 이상에서만** 보인다. 둘째 줄 배치에는 가를 옆자리가 없다.
+> - **DOM 순서는 브랜드 → 메뉴 → 우측 그대로다.** 순서는 CSS `order` 로만 바꾼다 — Tab 순서가 화면 크기마다
+>   달라지지 않게 하기 위해서다. 좁은 화면에서 Tab 은 둘째 줄 메뉴를 지나 첫 줄 오른쪽으로 돌아간다.
+> - **로그인 확인 전에도 메뉴 줄 자리를 잡는다.** `gateNavOnAuth` 앱은 로그인이 확인된 뒤에 탭이 그려지는데,
+>   자리가 없으면 그 순간 본문이 32px 밀려 내려간다. 미로그인으로 판정되면 자리를 걷는다.
+>   같은 이유로 **우측 묶음에 최소 높이 32px(`min-h-8`)** 를 준다 — UserMenu 는 로그인 확인 전에 아무것도 그리지 않아,
+>   첫 줄이 브랜드 높이(24px)였다가 메뉴가 뜨는 순간 32px 로 커지며 본문이 8px 밀린다(2026-12-03 hub 실측).
+> - 버린 안: 「메뉴」 버튼 뒤로 접기(펼침 메뉴 — 이동이 두 번 누르기가 되고 열림 상태·포커스 가두기·바깥 클릭 닫기가
+>   새로 생긴다) · 줄바꿈(메뉴가 여러 줄로 감겨 높이가 앱·폭마다 96~132px 로 흔들린다).
+>
+> **키보드 포커스 따라가기(v1.10)**: 메뉴가 넘친 상태에서 Tab 으로 간 탭이 일부라도 보이면 브라우저는 메뉴를
+> 밀어 주지 않아, 포커스된 탭이 잘린 채 남는다(A8 6차 실측 — hub 768px 에서 마지막 탭이 18%만 보임).
+> nav 의 `onFocus` 에서 활성 탭 자동 노출과 **같은 계산**으로 그 탭을 보이는 자리로 민다.
+> **`:focus-visible` 일 때만** 민다 — 마우스·손가락으로 가장자리 탭을 누를 때 밀면 탭이 누르는 자리에서 빠져나가
+> 클릭이 빗나간다(2026-12-03 마기 실측).
+>
+> 근거(2026-12-03 재현 측정 — 정본 값을 옮긴 정적 화면, 360·768·1280px · 원장 = maria-ui
+> `docs/census/a8/round8/`): 360px hub 에서 온전히 보이는 탭이 0/6 → **3/6**, 768px 에서는 7곳 모두 메뉴 전부가
+> 보인다. 대가는 1024px 미만에서 머리글이 64 → 96px(360×640 화면의 10% → 15%)로 커지는 것이고, 그 때문에
+> 앵커 보정이 `scroll-pt-28` 로 바뀌었다.
+> ui-audit `header-narrow` 가 배치 클래스(조건 분기마다)를 검사하고, 스크롤 동작(`revealTab`·`revealFocusedTab`·활성 탭 효과 본문)은
+> 정본 AppHeader 와 구문 트리가 같은지 본다(주석·공백 무시) — hub 손복사본(§6.4)은 byte 대조 밖이라 이 검사가 유일한 그물이다.
 
 ## 3. 구조
 
@@ -112,8 +153,18 @@
        └ 좌: 브랜드 │ 1차 탭 ──┘    └ 우: 2차 액션 ──────────┘
 ```
 
+1024px 미만(v1.10 — §2 좁은 화면 배치 규칙):
+
+```
+┌──────────────────────────────────────┐
+│ [워드마크] 서비스명     [secondary] [U] │  ← 첫 줄: 브랜드 + 우측
+│ [탭] [탭] [탭] [탭] [탭▸               │  ← 둘째 줄: 화면 폭 전체 메뉴 띠(넘치면 가로 스크롤)
+└──────────────────────────────────────┘
+```
+
 - **좌측**: 마리아 워드마크 + 서비스명(text-base font-semibold) → 세로 구분선 → 1차 네비게이션 탭(pill 형태).
   워드마크와 서비스명은 한 링크(`/`)로 묶여 한 덩어리로 읽히고, 구분선 뒤부터가 이동 메뉴다.
+  v1.10 부터 브랜드·구분선·메뉴·우측은 래퍼 없이 한 줄바꿈 컨테이너의 형제이고, 우측은 `ml-auto` 로 오른쪽에 붙는다.
 - **우측**: 검색·secondary 링크·UserMenu (이니셜 아바타)
 - **본문 폭**: 전 앱 `max-w-7xl` 통일 (2026-06-04 결정). 헤더 inner div의 max-width도 본문과 같게 (`max-w-7xl`).
 
@@ -127,12 +178,35 @@
 
 ```tsx
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type FocusEvent } from "react";
 import { cn } from "@/lib/utils";
 import BrandLogo from "./brand-logo"; // 마리아 워드마크 — @maria/brand-logo
 import UserMenu from "./user-menu"; // 별도 패턴 — UserMenu v1 문서 참조
 
 type Tab = { href: string; label: string; key: string };
+
+// 넘친 메뉴 안에서 탭 하나를 보이는 자리로 민다(§2). 활성 탭 자동 노출과 키보드 포커스 따라가기가 같이 쓴다.
+// scrollIntoView 가 아니라 컨테이너 scrollLeft 를 직접 민다: scrollIntoView 는 조상까지
+// 거슬러 올라가 페이지를 세로로도 움직여, sticky 헤더가 있는 화면이 열자마자 튄다.
+function revealTab(nav: HTMLElement, tab: HTMLElement) {
+  const navBox = nav.getBoundingClientRect();
+  const tabBox = tab.getBoundingClientRect();
+  const edge = 16; // 가장자리 그림자(12px)에 알약이 걸리지 않게 두는 여유
+  if (tabBox.width > navBox.width - edge * 2 || tabBox.left < navBox.left + edge) {
+    // 칸보다 넓은 탭을 오른쪽에 맞추면 라벨 끝만 남는다 — 왼쪽(글자 시작)을 맞춘다.
+    nav.scrollLeft -= navBox.left + edge - tabBox.left;
+  } else if (tabBox.right > navBox.right - edge) {
+    nav.scrollLeft += tabBox.right - (navBox.right - edge);
+  }
+}
+
+// 키보드 포커스 따라가기(§2, v1.10) — :focus-visible 일 때만. 마우스로 가장자리 탭을 누를 때 밀면 클릭이 빗나간다.
+function revealFocusedTab(e: FocusEvent<HTMLElement>) {
+  const tab = e.target;
+  if (tab instanceof HTMLElement && tab !== e.currentTarget && tab.matches(":focus-visible")) {
+    revealTab(e.currentTarget, tab);
+  }
+}
 
 export function PageShell({
   appName,           // 좌상단 앱 이름
@@ -154,77 +228,78 @@ export function PageShell({
   const navRef = useRef<HTMLElement>(null);
 
   // 활성 탭 자동 노출(§2) — 좁은 화면에서 메뉴가 넘칠 때 현재 탭을 보이는 자리로 끌어온다.
-  // scrollIntoView 가 아니라 컨테이너 scrollLeft 를 직접 민다: scrollIntoView 는 조상까지
-  // 거슬러 올라가 페이지를 세로로도 움직여, sticky 헤더가 있는 화면이 열자마자 튄다.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
     if (!tab) return;
-    const navBox = nav.getBoundingClientRect();
-    const tabBox = tab.getBoundingClientRect();
-    const edge = 16; // 가장자리 그림자(12px)에 알약이 걸리지 않게 두는 여유
-    if (tabBox.width > navBox.width - edge * 2 || tabBox.left < navBox.left + edge) {
-      // 칸보다 넓은 탭을 오른쪽에 맞추면 라벨 끝만 남는다 — 왼쪽(글자 시작)을 맞춘다.
-      nav.scrollLeft -= navBox.left + edge - tabBox.left;
-    } else if (tabBox.right > navBox.right - edge) {
-      nav.scrollLeft += tabBox.right - (navBox.right - edge);
-    }
+    revealTab(nav, tab);
   }, [active]); // 정본은 usePathname() 을 쓴다 — 현재 위치가 바뀔 때마다 다시 맞춘다
 
   return (
     // ⚠️ 헤더는 이 세로 컨테이너의 직접 자식이어야 한다(§2 — 헤더만 감싸는 래퍼 div 금지).
     <div className="flex flex-1 flex-col">
       <header className="bg-maria-green print:hidden sticky top-0 z-40">
-        <div className={cn("mx-auto flex items-center justify-between gap-4 px-6 py-4", maxWidth)}>
-          <div className="flex min-w-0 items-center gap-4">
-            {/* 브랜드 = 워드마크 + 서비스명. items-baseline + trim 이라야 밑선이 맞는다(§2). */}
-            <Link
-              href="/"
-              aria-label={`마리아 ${appName}`}
-              className="flex shrink-0 items-baseline gap-2.5 transition-opacity hover:opacity-80"
-            >
-              <BrandLogo className="h-[18px] text-white" title="" trim />
-              <span className="text-base font-semibold whitespace-nowrap tracking-tight text-white">
-                {appName}
-              </span>
-            </Link>
-            {/* 브랜드와 이동 메뉴의 경계. 네비가 없으면 가를 것도 없다. */}
-            {tabs.length > 0 && <span aria-hidden className="h-5 w-px shrink-0 bg-maria-green-300/40" />}
-            {/* 탭 넘침 규칙(§2): 잘렸을 때만 끝이 어두워지는 스크롤 그림자.
-                덮개(bg색)는 내용과 함께 스크롤(local), 그림자는 상자에 고정(scroll) —
-                끝까지 밀면 덮개가 그림자를 가려 사라진다. */}
-            <nav
-              ref={navRef}
-              className="flex items-center gap-1 overflow-x-auto"
-              style={{
-                background:
-                  "linear-gradient(to right, var(--maria-green), var(--maria-green)) left/24px 100% no-repeat local, " +
-                  "linear-gradient(to right, var(--maria-green), var(--maria-green)) right/24px 100% no-repeat local, " +
-                  "radial-gradient(farthest-side at 0 50%, rgba(0,0,0,0.55), transparent) left/12px 100% no-repeat scroll, " +
-                  "radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,0.55), transparent) right/12px 100% no-repeat scroll",
-              }}
-            >
-              {tabs.map((t) => (
-                <Link
-                  key={t.key}
-                  href={t.href}
-                  // 현재 위치를 스크린리더에 알린다(§2 활성 탭 표시 규칙).
-                  // 비활성은 속성 자체를 빼야 한다 — "false" 는 일부 AT 가 여전히 읽는다.
-                  aria-current={active === t.key ? "page" : undefined}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-sm font-semibold transition-colors",
-                    active === t.key
-                      ? "bg-text-on-dark text-maria-green"
-                      : "text-maria-green-300 hover:text-text-on-dark",
-                  )}
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
+        {/* 1024px 미만 = 메뉴가 둘째 줄(§2 좁은 화면 배치 규칙 · 높이 96px). 래퍼 없이 형제로 두고 order 로만 옮긴다. */}
+        <div
+          className={cn(
+            "mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-6 lg:flex-nowrap",
+            tabs.length > 0 ? "pt-4 pb-2 lg:pb-4" : "py-4",
+            maxWidth,
+          )}
+        >
+          {/* 브랜드 = 워드마크 + 서비스명. items-baseline + trim 이라야 밑선이 맞는다(§2). */}
+          <Link
+            href="/"
+            aria-label={`마리아 ${appName}`}
+            className="flex shrink-0 items-baseline gap-2.5 transition-opacity hover:opacity-80"
+          >
+            <BrandLogo className="h-[18px] text-white" title="" trim />
+            <span className="text-base font-semibold whitespace-nowrap tracking-tight text-white">
+              {appName}
+            </span>
+          </Link>
+          {/* 브랜드와 이동 메뉴의 경계. 네비가 없으면 가를 것도 없다. */}
+          {/* 둘째 줄 배치(1024px 미만)에서는 가를 옆자리가 없어 숨긴다. */}
+          {tabs.length > 0 && <span aria-hidden className="hidden h-5 w-px shrink-0 bg-maria-green-300/40 lg:block" />}
+          {/* 탭 넘침 규칙(§2): 잘렸을 때만 끝이 어두워지는 스크롤 그림자.
+              덮개(bg색)는 내용과 함께 스크롤(local), 그림자는 상자에 고정(scroll) —
+              끝까지 밀면 덮개가 그림자를 가려 사라진다. */}
+          {/* 탭이 없으면 둘째 줄 자체를 그리지 않는다(빈 min-h-8 줄이 남으면 머리글이 104px 가 된다). */}
+          {tabs.length > 0 && (
+          <nav
+            ref={navRef}
+            onFocus={revealFocusedTab}
+            className="order-last -mx-6 flex min-h-8 min-w-0 grow basis-full items-center gap-1 overflow-x-auto px-6 lg:order-none lg:mx-0 lg:grow-0 lg:basis-auto lg:px-0"
+            style={{
+              background:
+                "linear-gradient(to right, var(--maria-green), var(--maria-green)) left/24px 100% no-repeat local, " +
+                "linear-gradient(to right, var(--maria-green), var(--maria-green)) right/24px 100% no-repeat local, " +
+                "radial-gradient(farthest-side at 0 50%, rgba(0,0,0,0.55), transparent) left/12px 100% no-repeat scroll, " +
+                "radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,0.55), transparent) right/12px 100% no-repeat scroll",
+            }}
+          >
+            {tabs.map((t) => (
+              <Link
+                key={t.key}
+                href={t.href}
+                // 현재 위치를 스크린리더에 알린다(§2 활성 탭 표시 규칙).
+                // 비활성은 속성 자체를 빼야 한다 — "false" 는 일부 AT 가 여전히 읽는다.
+                aria-current={active === t.key ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-3 py-1.5 text-sm font-semibold transition-colors",
+                  active === t.key
+                    ? "bg-text-on-dark text-maria-green"
+                    : "text-maria-green-300 hover:text-text-on-dark",
+                )}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+          )}
+          {/* min-h-8 = 사용자 메뉴가 로그인 확인 전 비어 있어도 첫 줄 높이를 잡는다(§2 좁은 화면 배치 규칙). */}
+          <div className="ml-auto flex min-h-8 shrink-0 items-center gap-3">
             {rightSlot}
             {secondaryLinks?.map((l) => (
               <Link
@@ -326,6 +401,10 @@ BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하�
 > ⚠️ 이식본은 정본이 바뀌어도 **자동으로 따라오지 않는다.** 정본을 고쳤으면 hub 도 같이
 > 고치고, `node scripts/ui-audit.mjs --static-only --app hub` 로 확인한다(2026-07-31 부터
 > hub 는 ui-audit 대상이다). 파일 사본은 `shasum` 으로 정본과 대조한다.
+> 좁은 화면 배치(v1.10)는 이식본에도 그대로 들어간다 — 배치 클래스는 ui-audit `header-narrow` 가 byte 대조 대신 구문 트리로 검사한다
+> (hub 우측의 「내 접수 내역」은 접지 않는다). **스크롤 동작 세 곳(`revealTab`·`revealFocusedTab` 함수와 `aria-current` 를 찾는 효과 본문)은
+> 정본 원문 그대로 옮긴다** — 타입 단언 하나도 바꾸지 않는다. 감사가 정본과의 구문 트리 일치로 보기 때문이다(동작 의미를 정적으로
+> 추론하는 판정은 Codex 4b 세 차례 변이마다 새로 뚫려 2026-12-03 정본 일치로 바꿨다).
 
 ### 6.5 헤더 링크 prefetch 를 꺼야 하는 앱 (labs)
 
@@ -352,10 +431,15 @@ BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하�
 | popo-studio | popo-studio.maria-baby.com | Studio | `max-w-7xl` | 미디어 생성 |
 | mou-admin | mou-admin.maria-baby.com | MOU | `max-w-7xl` | 진료 접수 (토큰 클래스명만 `on-dark` 등으로 다름, 값 동일) |
 | hub | hub.maria-baby.com | Hub | `max-w-7xl` | 분원 허브. Clerk 게이트 이식본(§6.4) — 정본 파일을 직수입하지 않으므로 워드마크도 사본(`components/brand-logo.tsx`, 정본과 byte-identical)이다. 정본이 바뀌면 **손으로 따라와야** 하고, 그 드리프트는 ui-audit 이 잡는다. 좁은 콘텐츠 페이지(자료실·신청 등)의 `max-w-4xl` 본문 컬럼은 §3 위반 아님(페이지 내부 컬럼 폭) |
+| sns | sns.maria-baby.com | SNS | `max-w-7xl` | SNS 콘텐츠 제작·발행. `gateNavOnAuth`(로그인 확인 뒤 탭 표시) · 우측 받은 편지함 배지(상한 표기 「9+」). 헤더 높이에 붙는 저장 실패 안내 띠 = `sticky top-24 lg:top-16`(v1.10) |
+| forms | forms.maria-baby.com (직원 표면 `app/(staff)/`) | 폼 관리 | `max-w-7xl` | 고객만족도 당첨자 선정 화면만 헤더([[web-ui-guidelines-v1]] §1-12 — 공개 설문·당첨자 폼은 셸 적용 대상 부재). 앵커 보정은 루트 `<html>` 이 아니라 표면 CSS `html:has(.staff-root)` 의 짝(`7rem` · `@media (min-width: 64rem)` 안 `5rem`). `linkPrefetch={false}` |
 | labs | labs.maria-baby.com | Labs | `max-w-7xl` | 배양기 보조 모니터링. **운영자 영역(`/`·`/trends`·`/alerts`·`/recipients`)만 헤더** — 공개 토큰 페이지(`/incubators/*`·`/overview/*`)는 Clerk JS 미주입 lean 유지라 헤더 비대상. `linkPrefetch={false}`(§6.5 — DB wake 방지) |
 
 **5앱 전수 적용 완료(2026-07-31)** — 헤더 계약(워드마크 브랜드·`sticky top-0 z-40`·`scroll-pt-20`·
 활성 탭 `aria-current`)이 5앱 모두에 들어갔고, 5앱 모두 ui-audit 대상이다.
+**좁은 화면 배치(v1.10, 2026-12-03)** — 현재 적용 대상은 claim 을 뺀 7곳(console·popo·mou·labs·sns·forms 직원 표면 =
+정본 설치본 · hub = 이식본)이다. 앵커 보정은 `scroll-pt-28 lg:scroll-pt-20`(forms 는 표면 CSS 의 같은 짝)으로 바뀌었다.
+claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(표의 행은 이력으로 남긴다).
 
 서비스명은 **짧은 영문 한 단어**가 원칙이다(2026-07-31 결정) — 워드마크가 이미 "마리아"를 말하고
 있으므로 옆 글자는 어느 서비스인지만 가르면 된다. 신규 앱 합류 시 이 표에 한 줄 추가하고 PR을 보낸다.
@@ -404,3 +488,12 @@ BrandLogo 는 `registryDependencies` 없는 순수 SVG 라 Clerk 와 무관하�
 - **v1.9 (2026-08-04)**: 정본 AppHeader 에 `linkPrefetch?: boolean` prop 추가(§6.5 — 미지정=Next
   기본이라 기존 4앱 시각·동작 변화 0). labs 합류(§8 — 6번째 적용 앱, 운영자 영역 한정 헤더·
   `linkPrefetch={false}`·서비스명 Labs).
+- **v1.10 (2026-12-03)**: **좁은 화면 배치 — 1024px 미만에서 메뉴를 머리글 둘째 줄로**(사용자 결정 「추천대로」 ·
+  설계 = 마기 3자 합의 · 판단 페이지와 재현 측정 = maria-ops-archive `handoffs/design-census/magi-20261203-header-narrow/`).
+  A8 6차 O1(hub 360px 메뉴 칸 약 52px · 768px 마지막 탭 포커스 전후 18%)의 처방이다. §2 표(상하 패딩·줄 간격·
+  좁은 화면 배치·키보드 포커스 따라가기·구분선·헤더 높이 64/96px)·좁은 화면 배치 규칙 블록·스크롤 고정 규칙 2
+  (`<html>` `scroll-pt-28 lg:scroll-pt-20`)·§3 그림·§4 코드·§6.4·§8(sns·forms 행 추가) 개정.
+  **키보드 포커스 따라가기** 신설 — nav `onFocus` 에서 활성 탭 자동 노출과 같은 계산을 `:focus-visible` 일 때만 부른다.
+  1024px 이상의 모습은 v1.9 와 같다. ui-audit: `header-narrow` 신설(배치 클래스 + 스크롤 동작 정본 일치) · `scroll-padding` 이 좁은 값과 lg 값의 짝을 요구
+  (옛 정규식은 `lg:scroll-pt-20` 하나만 있어도 통과했다) · forms 표면 CSS 도 짝을 요구. 경계를 앱별로 두는 안
+  (prop·컨테이너 쿼리·실행 중 넘침 측정)·펼침 메뉴·줄바꿈은 버렸다(§2 규칙 블록).

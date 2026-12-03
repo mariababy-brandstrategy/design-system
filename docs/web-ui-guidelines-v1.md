@@ -39,7 +39,7 @@
 |---|---|
 | **파비콘** | iR 마크. `app/icon.png`(1000×1000) + `app/apple-icon.png`(512×512). 원본 = `assets/web-icons/`. Next 기본 ▲(`favicon.ico`)는 **삭제**. |
 | **폰트** | Pretendard `@v1.3.9` **variable**: `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable[.min].css`. `@latest`·static 금지(버전 드리프트). **`.min` 여부는 자유** — 이 CSS 는 `@font-face` 한 줄짜리(526B)라 압축 이득이 없고, jsDelivr 이 붙이는 안내 주석 탓에 `.min` 쪽이 오히려 588B 로 더 크다(2026-07-31 실측). 고정 대상은 **버전과 variant** 뿐이다. **자체 호스팅도 허용한다**(v1.79 — 종전 §8 hub 행): 외부 CDN 요청을 없애려고 앱이 같은 Pretendard 가변 파일을 `/fonts/PretendardVariable.woff2` 로 직접 제공하는 경우다. 버전 대조가 성립하지 않으므로 ui-audit 이 그 자산의 **바이트+sha256** 을 고정한다(`ui-audit.config.mjs` 앱별 `selfHostedFont` — 현재 hub·sns). 폰트를 갱신하면 그 두 값도 함께 바꾼다(안 바꾸면 FAIL 로 드러난다). |
-| **헤더** | `docs/internal-service-header-v1.md` 참조. `bg-maria-green` → `max-w-7xl mx-auto px-6 py-4`. 스크롤 시 상단 고정(`sticky top-0 z-40`). 로고 = **브랜드 워드마크**(§로고: `@maria/brand-logo`, 헤더는 `h-[18px] text-white` + `trim`) + 짧은 영문 서비스명 병기. 글자 타이핑 금지. 활성 탭 = 알약 `bg-text-on-dark text-maria-green` + `aria-current="page"`(비활성은 속성 없음), 비활성 `text-maria-green-300 hover:text-text-on-dark`. |
+| **헤더** | `docs/internal-service-header-v1.md` 참조. `bg-maria-green` → `max-w-7xl mx-auto px-6` + 상하 `py-4`(1024px 미만이고 메뉴가 있으면 `pt-4 pb-2 lg:pb-4`). 스크롤 시 상단 고정(`sticky top-0 z-40`). 1024px 미만에서는 메뉴가 머리글 둘째 줄로 내려간다(헤더 문서 v1.10 — 높이 96px · `<html>` `scroll-pt-28 lg:scroll-pt-20`). 로고 = **브랜드 워드마크**(§로고: `@maria/brand-logo`, 헤더는 `h-[18px] text-white` + `trim`) + 짧은 영문 서비스명 병기. 글자 타이핑 금지. 활성 탭 = 알약 `bg-text-on-dark text-maria-green` + `aria-current="page"`(비활성은 속성 없음), 비활성 `text-maria-green-300 hover:text-text-on-dark`. |
 | **로고** | 전용 워드마크. §로고 참조. `assets/logos/svg/` 정본. 어두운 배경=흰색, 밝은 배경=그린. |
 | **아이콘** | **Lucide 계열 단일 세트**(두 번째 아이콘 세트 병용 금지). 24×24 격자 · 획 `stroke-width` 2 · 색은 `currentColor`. 크기는 숫자가 아니라 **역할**로 고른다(`size-3.5`/**`size-4`**/`size-5` + 전체화면 상태 `size-8`·`size-12`). 표기는 `size-*` 하나로. §1-2 참조. |
 | **선택 상자** | `<select>` 화살표는 공용 `styles/web-controls.css` 가 그린다(Lucide chevron 16px · 오른쪽 12px · 글자 여백 36px · 전 기기 통일). 앱은 `globals.css` 에서 `design-tokens.css` 아래에 `layer()` 없이 `@import` 만 한다. §1-17 참조. |
@@ -2146,8 +2146,10 @@ A4 와 **별도 판정 트랙**이다 — 실측은 원장 §3, 처분은 별도
   (설문·당첨자 폼·AI프렌즈 경로)은 계속 셸 적용 대상 부재다 — mou(관리자 도구 + 공개 신청)와 같은 「한 저장소, 두 표면」이고,
   판정 단위는 표면이다. 공개 표면에는 Clerk·헤더 부품이 실리지 않는다(forms `proxy.ts` matcher 가 직원 경로만 · 경계 시험
   `lib/staff/proxy-boundary.test.ts`). ⚠ **루트 `<html>` 은 두 표면이 함께 쓴다** — sticky 헤더 보정(`scroll-pt`)을 루트에 걸면
-  공개 설문의 오류 칸 스크롤 위치가 바뀐다. 그래서 이 표면은 보정을 표면 CSS 의 `html:has(.staff-root) { scroll-padding-top: 4rem }`
-  으로 건다(아래 「기계 시행」의 `shellSurface`).
+  공개 설문의 오류 칸 스크롤 위치가 바뀐다. 그래서 이 표면은 보정을 표면 CSS 의 `html:has(.staff-root)` 로 건다(아래 「기계 시행」의
+  `shellSurface`). 값은 머리글 높이를 따르는 짝이다 — 기본 `7rem` + `@media (min-width: 64rem)` 안 `5rem`(경계는 Tailwind `lg` 와 같은 rem 단위 — `1024px` 는 감사가 인정하지 않는다)
+  (헤더 문서 v1.10 · 다른 앱의 `scroll-pt-28 lg:scroll-pt-20` 과 같은 값 · 1024px 미만에서 메뉴가 둘째 줄로 내려가 머리글이 96px 이다.
+  v1.88 까지는 헤더 높이와 같은 `4rem` 하나여서 여유 16px 이 없었다).
 
 ### 결정 — §1 을 그대로 적용한다
 
@@ -2209,7 +2211,8 @@ eyebrow 자간 `0.18em` 은 **Tailwind 스케일에 아예 없는 값**이다(�
 면제를 풀고 FAIL 을 낸다(위 「전역 내비게이션을 갖게 되면 다시 판정」의 기계화). 페이지 안에서 제목을 묶는 `<header>` 는 셸이 아니다.
 셸이 한 경로 묶음에만 있는 앱의 정책 키 = `shellSurface: { dir, css, rootClass }`(v1.87, forms = `app/(staff)/`). 헤더·로그인 검사는
 그 표면이 채우고, 검사 `shell-surface(static)` 이 ① 셸 흔적(위와 같은 목록)이 `app/` 아래 그 표면 **밖**에 있으면 FAIL(공개 표면 오염)
-② `scroll-padding` 을 루트 `<html>` 대신 표면 CSS 의 `html:has(.<rootClass>)` 로 인정한다(판정 모듈 = maria-ui `scripts/ui-audit-shell.mjs`).
+② `scroll-padding` 을 루트 `<html>` 대신 표면 CSS 의 `html:has(.<rootClass>)` 로 인정한다(판정 모듈 = maria-ui `scripts/ui-audit-shell.mjs` ·
+v1.89 부터 기본 값과 1024px 이상 값의 짝을 요구한다 — `ui-audit-header-narrow.mjs`).
 두 키를 함께 쓰면 설정 FAIL 이다.
 
 ### 기계 시행
@@ -3308,6 +3311,9 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.89 (2026-12-03)**: **§1-12 — forms 직원 표면 앵커 보정 값을 짝으로**(헤더 문서 v1.10 좁은 화면 배치에 따른 값 추종 · 규칙 변경 0).
+  1024px 미만에서 사내 머리글이 64 → 96px 가 되어 `html:has(.staff-root)` 의 `scroll-padding-top` 을 기본 `7rem` + `@media (min-width: 64rem)` 안 `5rem`(다른 앱과 같은 여유 16px — 종전 `4rem` 은 여유가 없었다)
+  으로 바꿨다. 검사 `shell-surface(static)` 의 표면 여백 판정이 짝을 요구한다(maria-ui `scripts/ui-audit-header-narrow.mjs`).
 - **v1.88 (2026-12-03)**: **이행 기록 — 웹 UI 가이드 예외 정리 코드 회차**(문구만 · 규칙·값 변경 0). §1-4 「짝 놓인 거절 버튼」 앱 인라인 21곳
   이행(mou 3곳은 12-10 뒤) · §1-5 hub did 미리보기 = 정본 라이트박스 값(hub 닫기 포커스 링 = `outline-current` · 정본 `ImageLightbox` 닫기 두 갈래의 `outline-popo-teal-500` 은 미이행으로 기록) ·
   §1-9 console·popo `body` 15px 삭제(운영 17화면에서 관측한 상태 기준 줄바꿈·넘침 0) · §1-12 labs 공개 토큰 화면 검사 편입. 앱 = hub `81d0eb0` · labs `6b51991` ·
