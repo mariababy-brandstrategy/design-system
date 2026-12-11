@@ -1950,7 +1950,13 @@ CTA** 에서만 목적어 포함 서술형("제작 의뢰 접수하기") 을 허
   뿌리 `<main>` 이 flex 자식인 화면(접수 완료·공개 루트)은 `<main>` 에 `min-w-0` 을 함께 준다 — 없으면 keep-all 로 커진 낱말 최소 폭이 화면을 민다. 뿌리 아래에서 겹치게 된
   요소별 `wrap-break-word`·`break-keep` 은 걷고 `min-w-0` 만 남겼다(모달은 portal 을 쓰지 않아 뿌리 상속을 받는다). 3폭 실측(A8 4차 관찰 O1·O2) =
   console `/popo-ops` 기록 표의 한 음절씩 꺾이던 칸이 어절 단위로 · mou 관리자 목록 오류 안내의 띄어쓰기 없는 긴 문구 360·768 넘침 해소, 그 밖의
-  mou 181건·console 5세트는 수정 전과 같음(maria-ui `docs/census/a8/round4/root-wrap/`). hub·popo·labs 는 미조사.
+  mou 181건·console 5세트는 수정 전과 같음(maria-ui `docs/census/a8/round4/root-wrap/`).
+  **hub·labs**(v1.97, 2026-12-11, hub `2051055`·`6bfdab8` · labs `77eac68`) — 화면 `<main>`(hub 본문 레이아웃·404·전역 오류 · labs 5곳)에 건다. hub `(bare)` 레이아웃의 `<main>` 은
+  로그인 화면도 감싸므로 걸지 않고 상태 화면 두 곳의 분기별 최상위 `<div>` 에, body 로 portal 하는 미리보기 팝오버는 그 최상위에 건다. 「대상 밖」 되돌림(`break-normal`) =
+  hub 인쇄 캔버스 `.pt-canvas`(ToolShell 전 도구)·`.te-canvas`(출장비)·인쇄 차단 안내(`.pt-print-block`·`.te-print-block`)·`/press` 이메일 미리보기(복사해 가는 HTML 의 재현).
+  3폭 실측 = 넘침 판정 hub 288행·labs 15행 전후 동일 · 360 홀로 남은 음절 줄 hub 36→13 · labs 44→0 · 지면 51개의 글자 위치·계산값·PDF 쪽 수 전후 동일
+  (maria-ui `docs/census/a8/round4/root-wrap-hl/`). 띄어쓰기 없는 긴 한글을 넣은 측정에서 그리드 칸(디자인 접수 현황 상세의 요청사항 `<dd>`)이 360 에서 넘쳐 `min-w-0` 을 더했다 —
+  위 「flex·grid 의 글자 자식에 `min-w-0`」 처방이 실제로 필요했던 사례다(무공백 영문에서 이미 넘치던 같은 칸도 함께 해소). popo 는 미조사.
 
 ### 시행·검사
 
@@ -3398,6 +3404,10 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.97 (2026-12-11)**: **이행 기록 — §1-9 줄바꿈 단위 hub·labs 뿌리 이행**(규칙 신설 0). hub 본문 `<main>`·404·전역 오류, `(bare)` 상태 화면 분기별 최상위 `<div>`(로그인 화면을 감싸는
+  `(bare)` `<main>` 은 제외), body portal 팝오버, labs `<main>` 5곳에 `break-keep wrap-break-word` 를 한 번 걸고 겹친 요소별 `break-words` 16·`break-keep` 7 을 걷었다(hub `2051055` · labs `77eac68`) · 무공백 한글 측정에서 넘친 그리드 칸 1곳에 `min-w-0`(hub `6bfdab8`).
+  「대상 밖」 지면 = hub 인쇄 캔버스 2종·인쇄 차단 안내 2종·`/press` 이메일 미리보기에 `break-normal` — 지면 51개 전후 동일 실측. A8 4차 [기존] 확인 단계 버튼 묶음 `flex-wrap` 3곳(console `8fb1dcc`)도 같은 회차.
+  §1-9 「이행 상태」 줄 갱신 — 미조사 = popo. 원장 = maria-ui `docs/census/a8/round4/root-wrap-hl/`.
 - **v1.96 (2026-12-11)**: **이행 기록 — §1-9 줄바꿈 단위 mou·console 뿌리 이행**(규칙 신설 0). 두 앱의 모든 `<main>`(mou 분원 조회·404 는 최상위 `<div>`)에
   `break-keep wrap-break-word` 를 한 번 걸고, 겹치게 된 요소별 선언은 걷어 `min-w-0` 만 남겼다(mou `0d14293` · console `45c27bf`).
   keep-all 뒤에는 띄어쓰기 없는 한글 이름도 표 칸 최소 폭을 키우므로 스크롤 상자가 없던 mou 통계 표를 상자에 넣었다(§1-6 · 한글 40자 360 +261 → 0 · 기존 통계 과부하 관찰 +206 도 해소). A8 4차 관찰
