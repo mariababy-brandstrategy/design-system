@@ -1945,7 +1945,12 @@ CTA** 에서만 목적어 포함 서술형("제작 의뢰 접수하기") 을 허
   2종과 받은함만이었다). 로그인 화면은 `<main>` 이 아닌 `<div>` 분기라 §3 템플릿 그대로 두고, `<main>` 밖의 사이트 헤더도 미적용이다.
   위 「대상 밖」대로 지면 뿌리(`.report-print-root`·`.report-measure`·`.report-inline`, `.pages-capacity` 포함)와 뉴스 카드 미리보기는
   `word-break`·`overflow-wrap` 을 `normal` 로 되돌린다 — 보고서 골든 83쪽 전후 바이트 동일·넘침 측정값 동일(sns 2026-11-20 실측).
-  hub·popo·mou·console·labs 는 미조사.
+  **mou·console**(v1.96, 2026-12-11, mou `0d14293` · console `45c27bf`) — 화면마다 있는 `<main>` 전부에 건다(로그인 화면 = §3 템플릿이라 제외 ·
+  두 앱 모두 인쇄 지면 없음). mou 분원 조회 화면(`/?b=…&t=…`)·404·관리자 권한 신청 화면(layout 이 `<main>` 전에 돌려준다)은 분기별 최상위 `<div>` 에 건다.
+  뿌리 `<main>` 이 flex 자식인 화면(접수 완료·공개 루트)은 `<main>` 에 `min-w-0` 을 함께 준다 — 없으면 keep-all 로 커진 낱말 최소 폭이 화면을 민다. 뿌리 아래에서 겹치게 된
+  요소별 `wrap-break-word`·`break-keep` 은 걷고 `min-w-0` 만 남겼다(모달은 portal 을 쓰지 않아 뿌리 상속을 받는다). 3폭 실측(A8 4차 관찰 O1·O2) =
+  console `/popo-ops` 기록 표의 한 음절씩 꺾이던 칸이 어절 단위로 · mou 관리자 목록 오류 안내의 띄어쓰기 없는 긴 문구 360·768 넘침 해소, 그 밖의
+  mou 181건·console 5세트는 수정 전과 같음(maria-ui `docs/census/a8/round4/root-wrap/`). hub·popo·labs 는 미조사.
 
 ### 시행·검사
 
@@ -3393,6 +3398,11 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.96 (2026-12-11)**: **이행 기록 — §1-9 줄바꿈 단위 mou·console 뿌리 이행**(규칙 신설 0). 두 앱의 모든 `<main>`(mou 분원 조회·404 는 최상위 `<div>`)에
+  `break-keep wrap-break-word` 를 한 번 걸고, 겹치게 된 요소별 선언은 걷어 `min-w-0` 만 남겼다(mou `0d14293` · console `45c27bf`).
+  keep-all 뒤에는 띄어쓰기 없는 한글 이름도 표 칸 최소 폭을 키우므로 스크롤 상자가 없던 mou 통계 표를 상자에 넣었다(§1-6 · 한글 40자 360 +261 → 0 · 기존 통계 과부하 관찰 +206 도 해소). A8 4차 관찰
+  O1(console `/popo-ops` 기록 표 음절 꺾임)·O2(mou 관리자 목록 오류 긴 문구 넘침) 해소 · 3폭 실측 원장 = maria-ui `docs/census/a8/round4/root-wrap/`.
+  §1-9 「이행 상태」 줄 갱신 — 미조사 = hub·popo·labs.
 - **v1.95 (2026-12-11)**: **이행 기록 — 예외 정리 2군 후속 묶음 2 + 사용자 결정 2건**(규칙 신설 0). ① **§8 popo-studio 페이지 제목 행(A21) 폐지** — 스튜디오 화면 머리 5곳이
   §1 표준 제목 · `<main>` `py-6` · 셸 `max-w-7xl`, 작성자 제목 입력칸도 h1 안. 승인 대기 화면은 §3 템플릿 부품(`AuthScreen`·`authCardClass`)으로 옮겨 검사 제외 없이 탭 제목 검사를
   받는다. ui-audit popo `titleStyle: null` → `titleExtraFiles` 5. ② **§1-4 popo 공용 `btn` 판정** — 36곳 = 카드 안 반복 11 · 단독 중립 12 · 확정 10 · 경고 2 · 파괴 1(본문
