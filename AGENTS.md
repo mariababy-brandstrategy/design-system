@@ -7,7 +7,8 @@
 `web-controls.css` 를 고치면 「문서를 고칠 때」 5단계 대상이다 — maria-ui `registry/tokens/` 사본 갱신 + 앱 재동기.)
 
 소비 구조: 이 문서의 규칙을 `dyshin-maria/maria-ui` 의 비공개 레지스트리 `@maria/*` 가
-코드로 구현하고, 사내 현역 6앱(console·popo-studio·mou-admin·hub·labs·sns)이 그걸 설치해 쓴다
+코드로 구현하고, 사내 현역 6앱(console·popo-studio·mou-admin·hub·labs·sns)과 forms(`components.json` 없이
+`styles/`·부품을 손으로 복사한 사본 — 그 안의 표면별 적용 범위는 가이드 §1-12)까지 **7개 앱 저장소**가 그걸 쓴다
 (claim 은 2026-08-22 서비스 폐기 — 2026-08-25 검사 모집단에서도 제외됨. 되살리면 재등록).
 hub 는 `components.json` 이 없어 레지스트리 부품은 손복사본이고, **토큰은 design-system
 서브모듈**(`hub/design-system` → 이 repo)로 소비한다 — 토큰 개정 시 hub 는 서브모듈 포인터를
@@ -21,7 +22,8 @@ hub 는 `components.json` 이 없어 레지스트리 부품은 손복사본이�
 
 1. `maria-ui` 의 `registry/` 구현 갱신
 2. `maria-ui/scripts/ui-audit.mjs` 에 그 규칙을 강제하는 검사 추가·갱신
-3. 6앱 재동기(5앱은 `shadcn add --overwrite`, hub 는 부품 손복사·토큰은 서브모듈 bump)
+3. 7앱 재동기(5앱은 `shadcn add --overwrite`, hub 는 부품 손복사·토큰은 서브모듈 bump, forms 는 `styles/`·부품 손복사 —
+   빠뜨리지 않게 앱 목록은 `APPS`, 부품별 대상 앱은 maria-ui `CANONICAL_COMPONENTS`·`CANONICAL_LIBS` 의 `required` 에서 읽는다. 토큰 파일은 주석만 바뀌어도 재동기한다 — ui-audit `design-tokens-canonical` 이 전문을 대조한다)
 4. `node ~/maria-ui/scripts/ui-audit.mjs --static-only` 로 전수 확인
 5. 문서 끝 **변경 이력에 버전 한 줄** 추가
 
@@ -40,7 +42,7 @@ hub 는 `components.json` 이 없어 레지스트리 부품은 손복사본이�
 ## 문서 레이어 — HTML→PDF 문서는 「문서를 고칠 때」 5단계 밖이다 (2026-09-03 신설 · 2026-09-22 개정)
 
 토큰을 소비하는 **정적 문서**(브라우저로 읽고 A4 로 인쇄하는 HTML→PDF)는 사내 웹 UI 가 아니다.
-registry 부품을 쓰지 않고 6앱과 재동기할 것도 없다.
+registry 부품을 쓰지 않고 앱과 재동기할 것도 없다.
 
 - **면제 기준은 바뀐 파일이다.** `styles/document-base.css` 와 `docs/` 의 문서 소스만 바뀌면 5단계를 발동하지
   않는다. 같은 작업이 `tokens/design-tokens.css`·`docs/web-ui-guidelines-v1.md`·이 파일을 만지면 그 부분은 5단계로 판정한다.
@@ -84,9 +86,9 @@ registry 부품을 쓰지 않고 6앱과 재동기할 것도 없다.
   소제목(h3)에는 번호를 달지 않는다 · 차례·본문 상호참조도 같은 표기("3절의 표"). 시각 = 제목과 같은 30px·600, 색만 muted,
   구분 신호는 색 + 마침표, 열은 내용 폭·gap 12(규칙 본문과 근거 주석 = `styles/document-base.css` 「절 리듬」). 외부에서 인용할 때는
   문서명·판·절 번호를 함께 적는다(문서끼리 같은 번호가 있다).
-- **소비자**(4, 2026-09-22 base v1.2 기준 · base v1.3(2026-12-03 `.tint`) 재조립 대조 = 4종 + 창고 응대 가이드 렌더 차이 0 — 커밋된 PDF 는 v1.2 조립본 그대로): `docs/브랜드-가이드-색상-v2.3` (소스 `docs/color-guide-src/`) · `docs/브랜드-가이드-공간-v1.2`
-  (소스 `docs/space-brand-guide-src/`) · `docs/브랜드-가이드-화면-v1.2` (소스 `docs/screen-brand-guide-src/`, 외부 협력사·사내 개발용 화면 기준) ·
-  `docs/브랜드-디자인-규격-약식판-v1.2` (소스 `docs/brief-spec-src/`, 2026-09-22 편입 — 요약본이라 본편과 다르면 본편 우선. 마지막 쪽 관련 가이드 표지 썸네일 3장은
+- **소비자**(4, 2026-09-22 base v1.2 기준 · base v1.3(2026-12-03 `.tint`) 재조립 대조 = 4종 + 창고 응대 가이드 렌더 차이 0 — 커밋된 PDF 는 v1.2 조립본 그대로, 단 2026-12-14 의 화면 v1.3 · 약식판 v1.3 은 base v1.3 조립본): `docs/브랜드-가이드-색상-v2.3` (소스 `docs/color-guide-src/`) · `docs/브랜드-가이드-공간-v1.2`
+  (소스 `docs/space-brand-guide-src/`) · `docs/브랜드-가이드-화면-v1.3` (소스 `docs/screen-brand-guide-src/`, 외부 협력사·사내 개발용 화면 기준) ·
+  `docs/브랜드-디자인-규격-약식판-v1.3` (소스 `docs/brief-spec-src/`, 2026-09-22 편입 — 요약본이라 본편과 다르면 본편 우선. 마지막 쪽 관련 가이드 표지 썸네일 3장은
   `assemble.py --covers` 가 docs/ 직하 현행판 PDF 1쪽에서 다시 뜬다 — 가이드의 판이 오르면 같이 돌리고 figcaption 의 판·쪽수 문구는 손으로 맞춘다).
   각 소비자 = `{html,pdf}` 한 쌍, 생성 = `python3 docs/<slug>-src/assemble.py --pdf`(공용 로직·검사 = `docs/assemble_lib.py`:
   서브셋 글꼴 실제 cmap 커버리지 · 절 번호 표기 · 옛 부서명 '브랜드전략부' 0건 · 절차용 표식 · 미치환 자리표시).

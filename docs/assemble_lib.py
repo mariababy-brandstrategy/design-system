@@ -1,7 +1,8 @@
 """공용 문서 조립기 — docs/ 의 HTML→PDF 문서 4종이 함께 쓰는 라이브러리(2026-09-22, 종전 조립기 3벌을 한 벌로).
 
 조립 = 템플릿 + (tokens/design-tokens.css → styles/document-base.css → 문서 override) + 워드마크 SVG + 서브셋 폰트 + 이미지 → 단일 HTML.
-사용 = 각 `docs/<slug>-src/assemble.py` 가 `assemble(...)` 을 부른다. `--pdf` 를 주면 크롬 헤드리스로 PDF 까지 만들고 쪽수를 찍는다.
+사용 = 각 `docs/<slug>-src/assemble.py` 가 `assemble(...)` 을 부른다. `--pdf` 를 주면 크롬 헤드리스로 PDF 까지 만들고 쪽수를 찍는다
+(`--pdf` 는 pymupdf 가 필요하다 — 쪽수를 못 읽으면 기존 PDF 를 그대로 두고 실패한다).
 
 쓰기 전 검사(실패 시 낡은 생성물을 남기지 않는다):
   ① 서브셋 글꼴 커버리지 — chars.txt 가 아니라 **woff2 의 실제 cmap** 을 본다(2026-09-08 Codex 4b: 원본 Pretendard 에 없는 글자는
@@ -103,24 +104,47 @@ def assemble(src_dir, template, out_name, images=None, post=None, argv=None):
 
 
 def to_pdf(html_path):
-    """임시 파일에 찍고 종료코드·PDF 유효성(열림·쪽수>0)을 확인한 뒤 원자적으로 교체 — 실패 시 낡은 PDF 를 남기지 않고 새 PDF 로 덮지도 않는다(Codex 4b 2026-09-22)."""
+    """임시 파일에 찍고 종료코드·PDF 유효성(열림·쪽수>0)을 확인한 뒤 원자적으로 교체 — 실패 시 낡은 PDF 를 남기지 않고 새 PDF 로 덮지도 않는다(Codex 4b 2026-09-22).
+    쪽수를 못 읽으면(pymupdf 없음·열기 오류) 실패로 본다 — 머리 5바이트만 보고 교체하던 종전 처리는 판정 불가를 통과로 바꿨다(2026-12-14 종합 점검 M-480)."""
     pdf = html_path.with_suffix('.pdf'); tmp = html_path.with_name(html_path.stem + '.tmp.pdf')
     if tmp.exists(): tmp.unlink()
     r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
                         f'--print-to-pdf={tmp}', f'file://{html_path}'], capture_output=True, text=True, timeout=300)
     ok = r.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0
-    n = page_count(tmp) if ok else 0
-    if n == '?': n = 1 if tmp.read_bytes()[:5] == b'%PDF-' else 0   # fitz 없으면 헤더만 확인(쪽수는 미검증)
-    if not ok or not isinstance(n, int) or n < 1:
+    n, why = _pages_strict(tmp) if ok else (0, '')
+    if not ok or n < 1:
         if tmp.exists(): tmp.unlink()
-        raise AssertionError(f'PDF 생성 실패(exit {r.returncode}, pages {n}) — 기존 {pdf.name} 은 건드리지 않음: {r.stderr[-400:]}')
+        raise AssertionError(f'PDF 생성 실패(exit {r.returncode}, pages {n}{" — " + why if why else ""}) — 기존 {pdf.name} 은 건드리지 않음: {r.stderr[-400:]}')
     os.replace(tmp, pdf)
     return pdf
 
 
+def _pages_strict(pdf):
+    """(쪽수, 실패 사유). 판독 불가 = (0, 사유) — 호출자가 실패로 처리한다."""
+    try:
+        fitz = _pymupdf()
+    except ImportError:
+        return 0, 'pymupdf(fitz) 가 없어 쪽수를 확인할 수 없다 — pymupdf 가 깔린 파이썬으로 --pdf 를 실행할 것'
+    try:
+        with fitz.open(pdf) as d:
+            return d.page_count, ''
+    except Exception as e:
+        return 0, f'PDF 열기 실패: {e}'
+
+
+def _pymupdf():
+    """pymupdf 1.24+ 는 `import pymupdf` 가 정식 이름이고 `fitz` 는 폐기 예정 별칭이다(1.28 에서 경고)."""
+    try:
+        import pymupdf
+        return pymupdf
+    except ImportError:
+        import fitz
+        return fitz
+
+
 def page_count(pdf):
     try:
-        import fitz
-        return fitz.open(pdf).page_count
+        with _pymupdf().open(pdf) as d:
+            return d.page_count
     except Exception:
         return '?'

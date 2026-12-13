@@ -2,7 +2,7 @@
   "$schema": "https://design-tokens.github.io/community-group/format/",
   "name": "마리아병원 디자인 시스템",
   "version": "2.1",
-  "description": "마리아의료재단 색상·타이포 공식 토큰. 정본 문서 = design-system docs/web-ui-guidelines-v1.md(웹, §1-4 액션 색·위계) + v2.1 실무자용(인쇄·홍보). 2026-08-23 §1-4 대비 하한(텍스트 4.5:1 · 비텍스트 3.0:1) 목표값 반영.",
+  "description": "마리아의료재단 색상·타이포 공식 토큰. 값의 원본 = tokens/(이 파일과 design-tokens.css — 같은 값을 함께 고친다). 설명 문서 = design-system docs/web-ui-guidelines-v1.md(웹, §1-4 액션 색·위계) + 브랜드 가이드 · 색상(인쇄·홍보 — 현행판은 docs/README.md, 구 \"v2.1 실무자용\"은 archive). 2026-08-23 §1-4 대비 하한(텍스트 4.5:1 · 비텍스트 3.0:1) 목표값 반영.",
   "color": {
     "core": {
       "maria-green":  { "value": "#1E3131", "description": "병원 대표색. 가장 격식 있고 공식적인 느낌. 제목·공식 버튼·표지 배경." },

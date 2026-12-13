@@ -1,6 +1,7 @@
 /*
  * 마리아병원 디자인 시스템 v2.1 — CSS Custom Properties
- * 정본 문서: docs/web-ui-guidelines-v1.md(웹 진입점 — §1-4 액션 색·위계) + v2.1 실무자용 HTML(인쇄·홍보).
+ * 값의 원본 = tokens/(이 파일과 design-tokens.json — 같은 값을 함께 고친다). 설명 문서: docs/web-ui-guidelines-v1.md(웹 진입점 — §1-4 액션 색·위계)
+ *   + 브랜드 가이드 · 색상(인쇄·홍보 — 현행판은 docs/README.md, 구 "v2.1 실무자용"은 archive).
  * 웹/앱 구현 시 이 파일을 :root에 import하여 사용합니다.
  * 2026-08-23(웹 정본 v1.15): §1-4 대비 하한(텍스트 4.5:1 · 비텍스트 3.0:1) 목표값 반영.
  */

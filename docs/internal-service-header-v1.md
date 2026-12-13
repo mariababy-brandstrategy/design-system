@@ -1,8 +1,8 @@
 # 사내 서비스 공통 헤더 v1
 
-마리아의료재단 사내 웹 서비스가 공유하는 헤더 패턴. 신규 앱 합류 시 이 문서를 보고 카피하면 즉시 통일된 인상이 만들어진다.
+마리아의료재단 사내 웹 서비스가 공유하는 헤더 패턴. 신규 앱은 레지스트리 정본(`@maria/app-header`)을 설치하고(§4 머리), 이 문서는 그 시각 규칙을 읽는 데 쓴다.
 
-레퍼런스 구현체: **popo-studio** ([popo-studio.maria-baby.com](https://popo-studio.maria-baby.com)) · **claim** ([claims.maria-baby.com](https://claims.maria-baby.com))
+정본 구현 = maria-ui 레지스트리 `@maria/app-header-shell`(본체) · `@maria/app-header`(Clerk 감싸개) — §4 머리 인용. 처음 추출한 앱 = **popo-studio** ([popo-studio.maria-baby.com](https://popo-studio.maria-baby.com)) · claim(2026-08-22 서비스 폐기 — §6 의 claim 사례는 기록으로 남긴 것이다).
 
 ---
 
@@ -172,7 +172,7 @@
 - **우측**: 검색·secondary 링크·UserMenu (이니셜 아바타)
 - **본문 폭**: 전 앱 `max-w-7xl` 통일 (2026-06-04 결정). 헤더 inner div의 max-width도 본문과 같게 (`max-w-7xl`).
 
-## 4. 카피 가능 코드 (React + Tailwind 4)
+## 4. 참조 코드 (React + Tailwind 4 — 그대로 붙여 쓰지 않는다, v1.13)
 
 > **정본 구현 = maria-ui 비공개 레지스트리 두 항목**(v1.11 — 2026-12-03 분리):
 > `@maria/app-header-shell`(`registry/components/AppHeaderShell.tsx`) = **화면 전부를 그리는 본체**, Clerk 를 import 하지 않는다 ·
@@ -180,6 +180,10 @@
 > (`registryDependencies` 로 본체·`@maria/user-menu` 동반). 신규 앱은 `shadcn add @maria/app-header` 로 설치하는 것이 원칙이고,
 > ClerkProvider 가 없을 수 있는 앱은 본체만 받아 앱 감싸개를 둔다(§6.4). 7앱 모두 본체를 byte 그대로 쓴다.
 > 아래 코드는 레지스트리 밖에서 시각 규칙을 읽기 위한 참조다. 탭 넘침 스크롤 그림자(§2)도 정본에 포함돼 있다.
+> ⚠ **그대로 붙여 쓰는 코드가 아니다**(v1.13): props 계약이 정본 본체와 다르다 — 이 참조는 `appName·tabs·active·rightSlot·secondaryLinks·maxWidth·children`
+> 이고 `<main>` 까지 그리지만, 정본 `AppHeaderShell` 은 `brand·navItems·rightSlot·userMenu·navGate·linkPrefetch` 이고 활성 판정은 `usePathname()` + `alsoActiveOn`,
+> `<main>` 은 그리지 않는다. 레지스트리를 못 쓰는 비상 때도 이 코드가 아니라 maria-ui 저장소의 `registry/components/AppHeaderShell.tsx` 를 그대로 복사한다
+> (웹 UI 가이드 §7 2번). 시각 규칙(클래스)은 정본과 맞춰 둔다 — 어긋나면 정본이 맞다.
 > 1차 메뉴 밖 하위 흐름이 어느 탭에 속하면 그 탭 항목의 `alsoActiveOn`(경로 배열 · 정확히 일치)으로 활성을 표시한다(v1.11 — hub `/request` → 물품 탭).
 > 의존성: `next/link`, `clsx` 또는 `cn`, 본문 max-width를 props로 노출 가능.
 > 색 전제(v1.12): 토큰은 CSS 변수 파일로만 들어온다. 머리글이 그려지는 화면에 실리는 앱 CSS 가
@@ -299,7 +303,7 @@ export function PageShell({
                 // 비활성은 속성 자체를 빼야 한다 — "false" 는 일부 AT 가 여전히 읽는다.
                 aria-current={active === t.key ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-sm font-semibold transition-colors",
+                  "rounded-md px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors",
                   active === t.key
                     ? "bg-text-on-dark text-maria-green"
                     : "text-maria-green-300 hover:text-text-on-dark",
@@ -360,7 +364,7 @@ export function PageShell({
 
 ## 6. 변형
 
-### 6.1 검색 슬롯이 있는 경우 (claim)
+### 6.1 검색 슬롯이 있는 경우 (claim 사례 — 2026-08-22 서비스 폐기, 규격은 유효)
 
 `rightSlot`에 검색 인풋을 넣는다. 다크 배경 위 인풋 스타일 — **좁은 화면 분기가 규격의 일부다**:
 
@@ -381,7 +385,7 @@ export function PageShell({
 > 접은 뒤: 320px 가로 넘침 0 · 탭 자리 73px · 활성 탭 100%. **1024px 이상은 변화 없음.**
 > 검색 기능 자체는 `/lookup` 페이지에 그대로 있어 헤더에서만 접는 것이다.
 
-### 6.2 관리자 전용 링크 (popo, claim 둘 다)
+### 6.2 관리자 전용 링크 (popo·claim 에서 추출 — 2026-12-14 현재 두 앱 모두 이 링크가 없다, 규격은 유효)
 
 `secondaryLinks`에 조건부로 추가하거나, 상위에서 권한 검사 후 props로 전달.
 
@@ -529,3 +533,6 @@ claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(�
   ui-audit `header-narrow` 를 걷었다(마기 결론 4 — hub 전환을 운영에서 확인한 뒤). 7앱이 본체를 byte 그대로 받아 그 판정이 앱마다 보던
   파일은 정본 사본뿐이었고, 정본 자신의 배치 클래스는 maria-ui `tests/app-header.test.tsx` 렌더 시험으로 옮겼다(§2 「지키는 장치」).
   §4 에 색 전제를 적었다 — 정본 토큰 파일 `@import`(6앱 설치본 · hub 서브모듈)와 `@theme` 색 별칭 3개(토큰은 CSS 변수 파일로만 들어온다 — 둘 중 하나라도 없으면 빌드 오류 없이 색만 빠진다 · 적용형 = §5).
+- **v1.13 (2026-12-14)**: **낡은 서술 정리 — 화면·코드 규격은 그대로다**(종합 점검 판 4 M-471·M-472). 머리의 레퍼런스 줄을 정본 구현(레지스트리
+  두 항목)으로 바꾸고 claim 은 폐기 표기 · §6.1·§6.2 제목에 claim 폐기·두 링크 부재 표기 · §4 참조 코드 탭에 정본과 같은 `whitespace-nowrap`(maria-ui `e3147a5`
+  2026-06-04 이후 정본에만 있었다) · §4 머리에 props 계약 차이와 "비상 때도 정본 파일 복사" 경고(웹 UI 가이드 §7 2번 v1.100 과 같은 결정) · §4 제목 「카피 가능 코드」→「참조 코드」 · 머리 문단의 "보고 카피" 안내를 정본 설치로.

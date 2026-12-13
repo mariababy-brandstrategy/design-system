@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>브랜드 가이드 · 화면 v1.2</title>
+<title>브랜드 가이드 · 화면 v1.3</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 {{TOKENS_CSS}}
 {{BASE_CSS}}
-/* ── 브랜드 가이드 · 화면 v1.2 — 문서 override (tokens → document-base → 여기) ── */
+/* ── 브랜드 가이드 · 화면 v1.3 — 문서 override (tokens → document-base → 여기) ── */
 /* 임베드 폰트 = design-system/assets/fonts/pretendard/maria-doc-sans-subset.woff2 (Pretendard v1.3.9 variable 서브셋).
    OFL 예약 글꼴명 때문에 개명 — assets/fonts/pretendard/README.md 참조 */
 @font-face{font-family:"Maria Doc Sans";src:url(data:font/woff2;base64,{{FONT_B64}}) format("woff2");font-weight:100 900;font-display:swap}
@@ -94,7 +94,7 @@ html{background:var(--bg-ivory)}
   <h1>화면</h1>
   <p class="sub">예약 · 문진 · 진료 화면을 만드는 협력사와 사내 개발을 위한 기준</p>
   <div class="meta">
-    <div><b>버전</b>v1.2 · 2026-09-22</div>
+    <div><b>버전</b>v1.3 · 2026-12-14</div>
     <div><b>발행</b>마리아의료재단 CX부</div>
     <div><b>대상</b>화면 제작 협력사 · 사내 개발</div>
   </div>
@@ -633,11 +633,11 @@ html{background:var(--bg-ivory)}
   <div class="files">
     <div class="f"><span class="k">CSS 변수</span><span class="v"><code>tokens/design-tokens.css</code><br><span style="color:var(--text-muted);font-size:14px">색 값 전체가 CSS 변수로 들어 있습니다. 그대로 불러다 쓰시면 됩니다</span></span></div>
     <div class="f"><span class="k">JSON 토큰</span><span class="v"><code>tokens/design-tokens.json</code><br><span style="color:var(--text-muted);font-size:14px">디자인 도구의 토큰 플러그인에서 불러올 수 있습니다</span></span></div>
-    <div class="f"><span class="k">로고 SVG</span><span class="v"><code>assets/logos/svg/</code><br><span style="color:var(--text-muted);font-size:14px">색 상속용, 그린 고정, 흰색 고정 세 가지</span></span></div>
-    <div class="f"><span class="k">파비콘 원본</span><span class="v"><code>assets/web-icons/</code></span></div>
+    <div class="f"><span class="k">로고 SVG</span><span class="v"><code>assets/logos/svg/</code><br><span style="color:var(--text-muted);font-size:14px">maria-wordmark.svg(색 상속용) · maria-wordmark-green.svg(그린 고정) · maria-wordmark-white.svg(흰색 고정)</span></span></div>
+    <div class="f"><span class="k">파비콘 원본</span><span class="v"><code>assets/web-icons/</code><br><span style="color:var(--text-muted);font-size:14px">icon.png(브라우저 탭) · apple-icon.png(홈 화면)</span></span></div>
   </div>
 
-  <p class="note">코드에서 바로 가져다 쓰시려면 <code>raw.githubusercontent.com/mariababy-brandstrategy/design-system/main/</code> 뒤에 위 경로를 붙이시면 됩니다. 폰트 파일이나 다른 형식이 필요하시면 말씀해 주십시오.</p>
+  <p class="note">코드에서 바로 가져다 쓰시려면 <code>raw.githubusercontent.com/mariababy-brandstrategy/design-system/main/</code> 뒤에 위 폴더 경로와 파일 이름을 이어 붙이시면 됩니다(예: <code>assets/logos/svg/maria-wordmark.svg</code>). 폰트 파일이나 다른 형식이 필요하시면 말씀해 주십시오.</p>
 
   <h3>맞추기 어려운 항목이 있으면</h3>
   <div class="prose">
@@ -651,7 +651,7 @@ html{background:var(--bg-ivory)}
 <footer>
   <div>
     <p><b>마리아의료재단 CX부</b></p>
-    <p>브랜드 가이드 · 화면 v1.2 · 2026-09-22</p>
+    <p>브랜드 가이드 · 화면 v1.3 · 2026-12-14</p>
   </div>
   <svg class="wm" viewBox="0 0 496.027 149.266" role="img" aria-label="MARIA"><use href="#wm"/></svg>
 </footer>
