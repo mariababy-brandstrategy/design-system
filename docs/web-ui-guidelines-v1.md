@@ -3334,8 +3334,10 @@ hub 55/56 · console 19/20 · mou 38/40 이 브라우저 기본 링을 그대로
 # components.json 의 registries 에 추가:
 #   "@maria": { "url": "https://maria-ui.vercel.app/r/{name}.json",
 #               "headers": { "Authorization": "Bearer ${MARIA_UI_TOKEN}" } }
-MARIA_UI_TOKEN=<토큰> pnpm dlx shadcn@4.10.0 add @maria/theme        # 토큰 (버전 고정 — maria-ui AGENTS.md)
-MARIA_UI_TOKEN=<토큰> pnpm dlx shadcn@4.10.0 add @maria/brand-logo   # 워드마크 로고
+# 토큰 원문을 명령줄에 붙여넣지 않는다(세션 로그에 남는다). $T 는 maria-ui RUNBOOK.md §2 대로
+# 토큰 파일에서 읽은 값이다.
+MARIA_UI_TOKEN=$T pnpm dlx shadcn@4.10.0 add @maria/theme        # 토큰 (버전 고정 — maria-ui AGENTS.md)
+MARIA_UI_TOKEN=$T pnpm dlx shadcn@4.10.0 add @maria/brand-logo   # 워드마크 로고
 ```
 토큰 발급/원문 보관·접근 검증은 `dyshin-maria/maria-ui`의 `RUNBOOK.md`. 항목 대장 = maria-ui
 `registry.json`(헤더·로그인 프리미티브·모달·신청 플로우·로그아웃·라이트박스 등 — v1.29 §1-11).
@@ -3429,6 +3431,7 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.101 (2026-12-15)**: **§4 설치 예시 — 토큰 원문을 명령줄에 넣지 않는다**(규칙 변경 0 · 보안 점검 M-355.1). `MARIA_UI_TOKEN=<토큰>` 직접 대입 예시를 maria-ui `RUNBOOK.md` §2 의 파일에서 읽는 방식(`$T`)으로 바꿨다.
 - **v1.100 (2026-12-14)**: **낡은 서술 정리**(규칙 변경 0 · 종합 점검 판 4 M-470·M-471·M-472). §1 기술 스택 줄의 claim 「ui-audit 대상 목록에는 아직 있다」를
   2026-08-25 제외 사실로 고치고 모집단 = 7개 앱 저장소 명시 · §1-3 「미수렴」 위에 수렴 완료 표기(7앱 `tabTitle.adopted`) · §7 비상 fallback 2번 = 헤더는 헤더 문서 §4 참조 코드가
   아니라 maria-ui 정본 소스 복사(본체 + `BrandLogo.tsx` · 감싸개를 쓰면 `registry.json` 의존 파일까지 · 마지막 문장에 비공개 저장소 접근 전제) · §2 신규 앱 적용 절차 3번 = `PageShell` 이 아니라 `@maria/app-header` 설치(참조 코드는 props 계약이 다르고 탭 `whitespace-nowrap` 이 빠져 있었다 — 헤더 문서 v1.13) ·
