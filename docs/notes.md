@@ -63,4 +63,4 @@
 - `tokens/design-tokens.css` — 웹 구현용 CSS 변수
 - 브랜드 가이드 · 색상 `{html,pdf}` — 인쇄물·슬라이드용 색 기준(구 "v2.1-실무자용" · 현행판 파일명은 판이 오르면 바뀌므로 `docs/README.md` 를 본다). ⚠ **웹 UI 정본은 이 파일이 아니라 `docs/web-ui-guidelines-v1.md`** — 실무자용을 정본으로 오지정했던 사고가 있었다(2026-08-23 정정). 값의 원본은 `tokens/`(2026-09-22 사용자 결정)
 - `assets/logos/` — 공식 로고 (PNG, 흑백·컬러 버전)
-- `assets/characters/expressions/POPO_01.png` — 포포 캐릭터 (포포 틸 색상의 유래)
+- 포포 캐릭터 원화(저장소 밖 보관 · 포포 틸 색상의 유래)

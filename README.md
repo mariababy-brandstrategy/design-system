@@ -42,9 +42,8 @@ design-system/
     ├── MARIA_BI Color.png         ← 브랜드 컬러 레퍼런스
     ├── logos/                     ← 공식 로고 (정본 SVG = logos/svg/)
     ├── web-icons/                 ← 웹 아이콘
-    ├── fonts/pretendard/          ← 문서 임베드용 Pretendard 서브셋·빌드
-    └── characters/                ← 캐릭터 원화(expressions·group·intro·no-bg·turnaround·with-bg)
-        └── expressions/POPO_01.png ← 포포 (포포 틸 색상의 유래)
+    └── fonts/pretendard/          ← 문서 임베드용 Pretendard 서브셋·빌드
+(캐릭터 원화는 이 저장소에 두지 않는다 — 필요하면 CX부에 요청)
 ```
 
 ## 4 코어 컬러
@@ -64,7 +63,7 @@ design-system/
 
 ### 디자이너
 1. `tokens/design-tokens.json`을 피그마 Tokens 플러그인에 import.
-2. `assets/logos/`, `assets/characters/` 활용.
+2. `assets/logos/` 활용. 캐릭터 원화는 CX부에 요청.
 
 ### 개발자
 1. `tokens/design-tokens.css`를 앱의 전역 스타일에 import.
