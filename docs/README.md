@@ -18,5 +18,5 @@
 ## 사내 웹 UI 정본 (Markdown)
 
 - [`web-ui-guidelines-v1.md`](web-ui-guidelines-v1.md) — 사내 웹 서비스 규칙의 진입점(단일 기준).
-- [`internal-service-header-v1.md`](internal-service-header-v1.md) — 헤더 상세·참조 코드(신규 앱은 레지스트리 `@maria/app-header` 를 설치).
+- [`internal-service-header-v1.md`](internal-service-header-v1.md) — 헤더 상세·참조 코드(신규 앱은 정본 `@maria/app-header` 를 직접 복사해 설치).
 - `notes.md` — 디자인 시스템 배경 메모 · `blurb.txt` — 재단 소개 문구.

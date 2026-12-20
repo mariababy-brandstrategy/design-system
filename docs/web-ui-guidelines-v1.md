@@ -28,7 +28,7 @@
 레퍼런스 구현: **console**(console.maria-baby.com) · **popo-studio**(popo-studio.maria-baby.com) · **mou-admin**(mou-admin.maria-baby.com). (v1 추출 당시의 4앱 중 **claim 은 2026-08-22 앱 폐기** — 아래 본문의 claim 언급은 실측 당시의 이력 기록이다.)
 
 > **이 repo(design-system)가 단일 출처(SoT)다.** 토큰값은 `tokens/design-tokens.css`, 헤더는 `docs/internal-service-header-v1.md`, 전체 규칙은 본 문서.
-> 코드 부품(토큰·컴포넌트)을 앱에 **설치**하는 건 shadcn 레지스트리 **`@maria`**(github `dyshin-maria/maria-ui`, 비공개)가 담당 — 레지스트리는 이 repo의 토큰을 *복제*할 뿐, 값이 갈리면 **이 repo가 우선**이다.
+> 코드 부품(토큰·컴포넌트)의 구현 정본은 **`@maria`** 레지스트리 형식의 저장소(github `dyshin-maria/maria-ui`, 비공개)이고, 앱은 그 정본 파일을 **직접 복사**해 설치한다(§4) — 그 저장소는 이 repo의 토큰을 *복제*할 뿐, 값이 갈리면 **이 repo가 우선**이다.
 
 ---
 
@@ -3251,8 +3251,8 @@ mou 2칸 = 자체 `formatPhoneDisplay`, 하이픈 직접 입력 허용 · labs 1
 
 1. `tokens/design-tokens.css`를 앱 `globals.css`(또는 `styles/design-tokens.css`)에 그대로 가져온다. **값을 옮겨 적지 말고 파일째 복사**.
    같은 방식으로 `styles/web-controls.css` 도 가져와 그 아래 줄에서 `@import` 한다(§1-17 — `layer()` 금지).
-2. `@maria` 레지스트리에서 토큰·부품 설치(§4). (설치 불가 시 §7 비상 경로.)
-3. 헤더는 레지스트리 `@maria/app-header` 로 설치한다(본체 `@maria/app-header-shell`·`@maria/brand-logo`·`@maria/user-menu` 동반 · ClerkProvider 가 없는 앱은 본체 + 앱 감싸개 —
+2. maria-ui 정본에서 토큰·부품을 직접 복사해 설치(§4). (저장소 접근 불가 시 §7 비상 경로.)
+3. 헤더는 정본 `@maria/app-header` 를 직접 복사해 설치한다(딸린 본체 `@maria/app-header-shell`·`@maria/brand-logo`·`@maria/user-menu` 동반 · ClerkProvider 가 없는 앱은 본체 + 앱 감싸개 —
    `internal-service-header-v1.md` §6.4). 그 문서 §4 의 `PageShell` 은 시각 규칙을 읽는 참조 코드라 그대로 쓰지 않는다(v1.100).
 4. 로그인 페이지를 §3 템플릿으로.
 5. 파비콘 `assets/web-icons/icon.png`·`apple-icon.png`를 앱 `app/`에 복사, `favicon.ico` 삭제.
@@ -3369,8 +3369,9 @@ shasum -a 256 <maria-ui>/registry/components/BrandLogo.tsx <앱>/components/Bran
 
 설치는 maria-ui 저장소(비공개)의 정본 직접 복사다(§4 · v1.103). 그 저장소에 접근할 수 없거나 긴급 hotfix 로 기다릴 수 없으면:
 1. 이 repo `tokens/design-tokens.css`를 직접 복사(maria-ui 없이도 토큰 확보 — maria-ui 사본과 byte 동일).
-2. 헤더는 maria-ui 저장소(비공개 — 접근 권한 필요)의 정본 소스를 그대로 복사한다: 본체 `registry/components/AppHeaderShell.tsx` + 그 본체가 불러오는
-   `BrandLogo.tsx`, Clerk 감싸개를 쓰는 앱은 `AppHeader.tsx` 와 `registry.json` 의 그 항목 `registryDependencies` 가 가리키는 파일까지(`UserMenu.tsx` 등).
+2. 헤더·부품은 정본 파일이 있어야 한다. 그 부품을 이미 쓰는 다른 앱의 사본(ui-audit canonical 통과본 = 정본과 byte 동일)이 있으면 그것을 복사하고,
+   없으면 접근 권한을 받을 때까지 그 부품 설치를 보류한다(손으로 다시 쓰지 않는다). 헤더에 필요한 파일 = 본체 `AppHeaderShell.tsx` + 그 본체가 불러오는
+   `BrandLogo.tsx`, Clerk 감싸개를 쓰는 앱은 `AppHeader.tsx` 와 그 항목 `registryDependencies` 가 가리키는 파일까지(`UserMenu.tsx` 등).
    로그인은 본 문서 §3 코드를 카피한다. `internal-service-header-v1.md` §4 코드는 시각 규칙을 읽기 위한 참조라 props 계약이 다르다 — 붙여 쓰지 않는다(v1.100).
 → **이 repo(토큰·공용 CSS·규칙)는 언제나 받을 수 있고, 부품은 maria-ui 저장소 소스(비공개라 접근 권한이 있어야 한다)가 있어야 일관성을 지킬 수 있다.**
 
@@ -3425,7 +3426,7 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 ## 9. 변경 이력
 
 - **v1.103 (2026-12-21)**: **§4 설치 = 정본 직접 복사 하나**(규칙 변경 0 · 종합 점검 판 10 카드 2). 레지스트리 서빙을 끝내기로 해 §4 의 `shadcn add @maria/*`·토큰 설치 예시를
-  정본 파일 직접 복사 + `shasum` 대조로 바꾸고, §7 비상 절차를 「maria-ui 저장소 접근 불가 시」로 고쳤다(레지스트리 토큰 복구 항목 삭제). 같은 묶음 = 헤더 문서 v1.15 · AGENTS.md.
+  정본 파일 직접 복사 + `shasum` 대조로 바꾸고(머리 SoT 줄·§2 2·3번 포함), §7 비상 절차를 「maria-ui 저장소 접근 불가 시」로 고쳤다(레지스트리 토큰 복구 항목 삭제 · 헤더·부품은 다른 앱의 검증된 사본을 쓰거나 설치 보류). 같은 묶음 = 헤더 문서 v1.15 · AGENTS.md.
 - **v1.102 (2026-12-18)**: **공개 저장소의 내부 경로 서술 축약**(규칙 변경 0 · 종합 점검 판 8 마6 M-469). 내부 창고·인계 문서 경로, 판단 페이지 링크, 관리·공개 API 경로,
   토큰 화면 경로, 인증 게이트 구조 설명, 레지스트리 주소를 「내부 문서」 같은 일반 표현으로 바꿨다. 크기·간격·색·대비 수치와 필수/권장/금지 문장은 그대로다.
   §4 설치 예시의 `components.json` 주석은 한 줄로 줄이고 설치 명령 두 줄은 남겼다. 같은 묶음 = 헤더 문서 v1.14 · AGENTS.md · copy-style-notice ·
