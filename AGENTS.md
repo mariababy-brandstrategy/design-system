@@ -22,7 +22,7 @@ hub 는 `components.json` 이 없어 레지스트리 부품은 손복사본이�
 
 1. `maria-ui` 의 `registry/` 구현 갱신
 2. `maria-ui/scripts/ui-audit.mjs` 에 그 규칙을 강제하는 검사 추가·갱신
-3. 7앱 재동기(5앱은 `shadcn add --overwrite`, hub 는 부품 손복사·토큰은 서브모듈 bump, forms 는 `styles/`·부품 손복사 —
+3. 7앱 재동기(정본 파일 직접 복사 + `shasum` 대조 · hub 의 토큰만 서브모듈 bump —
    빠뜨리지 않게 앱 목록은 `APPS`, 부품별 대상 앱은 maria-ui `CANONICAL_COMPONENTS`·`CANONICAL_LIBS` 의 `required` 에서 읽는다. 토큰 파일은 주석만 바뀌어도 재동기한다 — ui-audit `design-tokens-canonical` 이 전문을 대조한다)
 4. `node ~/maria-ui/scripts/ui-audit.mjs --static-only` 로 전수 확인
 5. 문서 끝 **변경 이력에 버전 한 줄** 추가

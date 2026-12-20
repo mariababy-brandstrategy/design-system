@@ -1,6 +1,6 @@
 # 사내 서비스 공통 헤더 v1
 
-마리아의료재단 사내 웹 서비스가 공유하는 헤더 패턴. 신규 앱은 레지스트리 정본(`@maria/app-header`)을 설치하고(§4 머리), 이 문서는 그 시각 규칙을 읽는 데 쓴다.
+마리아의료재단 사내 웹 서비스가 공유하는 헤더 패턴. 신규 앱은 정본(`@maria/app-header`)을 maria-ui 저장소에서 직접 복사해 설치하고(§4 머리), 이 문서는 그 시각 규칙을 읽는 데 쓴다.
 
 정본 구현 = maria-ui 레지스트리 `@maria/app-header-shell`(본체) · `@maria/app-header`(Clerk 감싸개) — §4 머리 인용. 처음 추출한 앱 = **popo-studio** ([popo-studio.maria-baby.com](https://popo-studio.maria-baby.com)) · claim(2026-08-22 서비스 폐기 — §6 의 claim 사례는 기록으로 남긴 것이다).
 
@@ -177,12 +177,12 @@
 > **정본 구현 = maria-ui 비공개 레지스트리 두 항목**(v1.11 — 2026-12-03 분리):
 > `@maria/app-header-shell`(`registry/components/AppHeaderShell.tsx`) = **화면 전부를 그리는 본체**, Clerk 를 import 하지 않는다 ·
 > `@maria/app-header`(`registry/components/AppHeader.tsx`) = `useUser()` 로그인 상태와 정본 UserMenu 를 본체에 넣는 **Clerk 감싸개**
-> (`registryDependencies` 로 본체·`@maria/user-menu` 동반). 신규 앱은 `shadcn add @maria/app-header` 로 설치하는 것이 원칙이고,
+> (`registryDependencies` 로 본체·`@maria/user-menu` 동반). 신규 앱은 정본 파일(감싸개와 `registryDependencies` 를 따라간 파일)을 직접 복사해 설치하는 것이 원칙이고,
 > ClerkProvider 가 없을 수 있는 앱은 본체만 받아 앱 감싸개를 둔다(§6.4). 7앱 모두 본체를 byte 그대로 쓴다.
 > 아래 코드는 레지스트리 밖에서 시각 규칙을 읽기 위한 참조다. 탭 넘침 스크롤 그림자(§2)도 정본에 포함돼 있다.
 > ⚠ **그대로 붙여 쓰는 코드가 아니다**(v1.13): props 계약이 정본 본체와 다르다 — 이 참조는 `appName·tabs·active·rightSlot·secondaryLinks·maxWidth·children`
 > 이고 `<main>` 까지 그리지만, 정본 `AppHeaderShell` 은 `brand·navItems·rightSlot·userMenu·navGate·linkPrefetch` 이고 활성 판정은 `usePathname()` + `alsoActiveOn`,
-> `<main>` 은 그리지 않는다. 레지스트리를 못 쓰는 비상 때도 이 코드가 아니라 maria-ui 저장소의 `registry/components/AppHeaderShell.tsx` 를 그대로 복사한다
+> `<main>` 은 그리지 않는다. 어떤 경우에도 이 코드가 아니라 maria-ui 저장소의 `registry/components/AppHeaderShell.tsx` 를 그대로 복사한다
 > (웹 UI 가이드 §7 2번). 시각 규칙(클래스)은 정본과 맞춰 둔다 — 어긋나면 정본이 맞다.
 > 1차 메뉴 밖 하위 흐름이 어느 탭에 속하면 그 탭 항목의 `alsoActiveOn`(경로 배열 · 정확히 일치)으로 활성을 표시한다(v1.11 — hub `/request` → 물품 탭).
 > 의존성: `next/link`, `clsx` 또는 `cn`, 본문 max-width를 props로 노출 가능.
@@ -415,7 +415,7 @@ export function PageShell({
 > Clerk 를 모르는 본체와 Clerk 감싸개로 갈라 해소했다. 버린 안: 로그인 기능을 끈 상태(되돌림용) 철거 · 로그인 기능을 끈 상태에도 ClerkProvider 상시 ·
 > 한 파일 안 조건부 훅 · 그 상태 전용 간이 머리글 · 7앱이 새 Clerk 래퍼를 쓰는 모양(6앱 호출부 변경) · `activeHref` prop.
 
-hub 에는 `components.json` 이 없어 `shadcn add` 를 쓸 수 없으므로 본체 `components/AppHeaderShell.tsx` 와
+hub 는 감싸개 대신 본체 `components/AppHeaderShell.tsx` 와
 워드마크 `components/BrandLogo.tsx`(본체가 `./BrandLogo` 를 상대 경로로 부른다 — v1.11 에 옛 `brand-logo.tsx` 에서 개명)를
 **복사**한다(byte-identical). 둘 다 Clerk 와 무관하다.
 
@@ -438,7 +438,7 @@ hub 에는 `components.json` 이 없어 `shadcn add` 를 쓸 수 없으므로 �
 
 ### 6.3 UserMenu
 
-별도 패턴 — 정본 구현은 maria-ui 비공개 레지스트리 `@maria/user-menu`(`registry/components/UserMenu.tsx`, console·popo 정본의 byte-identical 복제층). 신규 앱은 `shadcn add @maria/user-menu`로 설치한다(@maria/tokens 동반 설치됨). 이니셜 아바타 + 이름·이메일·로그아웃만. Clerk의 `UserButton` 그대로 쓰지 말 것 (사내 도구에 불필요한 "계정 관리" 노출 방지).
+별도 패턴 — 정본 구현은 maria-ui 비공개 레지스트리 `@maria/user-menu`(`registry/components/UserMenu.tsx`, console·popo 정본의 byte-identical 복제층). 신규 앱은 정본 파일을 직접 복사해 설치한다(딸린 `@maria/tokens` 토큰 파일도 함께 — maria-ui `AGENTS.md` 「첫 배달 확인 목록」). 이니셜 아바타 + 이름·이메일·로그아웃만. Clerk의 `UserButton` 그대로 쓰지 말 것 (사내 도구에 불필요한 "계정 관리" 노출 방지).
 
 ## 7. 인쇄 처리
 
@@ -536,3 +536,5 @@ claim 은 2026-08-22 서비스 폐기·동결로 재동기 대상이 아니다(�
 - **v1.14 (2026-12-18)**: **공개 저장소의 내부 경로 서술 축약 — 화면·코드 규격은 그대로다**(종합 점검 판 8 마6 M-469 · 웹 UI 가이드 v1.102 와 같은 묶음).
   인계 문서·창고 경로와 labs 운영자·토큰 화면 경로 목록을 일반 표현으로 바꾸고, 축약표가 고른 인증 게이트 서술(§6.4 「버린 안」 목록 포함)의 용어를 「로그인 기능을 끈 상태」로 바꿨다(나머지 「게이트」 서술은 그대로).
   §6.4 의 hub 번들 구조 설명 한 문장은 디자인 규칙과 무관해 뺐다.
+- **v1.15 (2026-12-21)**: **설치 = 정본 직접 복사 — 화면·코드 규격은 그대로다**(종합 점검 판 10 카드 2 · 웹 UI 가이드 v1.103 과 같은 묶음). 레지스트리 서빙을 끝내기로 해
+  머리 문단·§4 머리·§6.3 의 `shadcn add` 설치 안내를 정본 파일 직접 복사로, §6.4 hub 문장의 「`shadcn add` 를 쓸 수 없으므로」를 「감싸개 대신」으로 바꿨다.

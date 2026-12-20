@@ -3324,16 +3324,17 @@ hub 55/56 · console 19/20 · mou 38/40 이 브라우저 기본 링을 그대로
 
 **절차 예고는 실제 흐름대로 쓴다(v1.57, 2026-09-15 사용자 결정 — 이행 범위 hub).** SSO 첫 팩터는 이메일 코드뿐이라 **등록된 이메일도 코드 입력을 거친다**(운영 인증 설정 실측). hub 에서는 등록·신규 모두 같은 코드 입력 화면("이메일 인증")을 거쳐 바로 홈으로 간다(승인 대기 없음 · 코드 단계 버튼 라벨 "로그인"/"인증하기" 차이는 허용). 그러므로 이메일 단계 안내문에서 "등록된 이메일은 **즉시** 로그인" · "로그인 **또는** 이메일 인증" 처럼 등록 여부에 따라 절차가 갈리는 듯 쓰지 않는다. 안내문은 **각 앱에서 확인한** 인증·접근 신청 절차를 설명한다. hub 적용 문장 = 부제 "마리아의료재단 이메일로 받은 인증 코드를 입력하면 로그인됩니다."(하단 보조 안내문은 부제가 절차를 다 말해 삭제). **이번 문구 이행은 hub 에 한정한다.** popo 하단 "등록된 이메일은 즉시 로그인됩니다. 처음이면 접근 신청 절차로 안내합니다." 는 같은 첫 절을 쓰고 있어 **별도 트랙**(접근 신청 분기까지 함께 검증 후 수정). 그 밖의 앱(labs·mou·console·sns) 문구 변경은 이번 범위에 넣지 않는다 — 확대하려면 별도 결정.
 
-## 4. `@maria` 레지스트리 설치
+## 4. maria-ui 정본 설치
 
+부품·토큰은 maria-ui 저장소(비공개 — 접근 권한 필요)의 정본 파일을 앱의 같은 자리에 **직접 복사**하고
+`shasum -a 256` 으로 정본과 대조해 설치한다(v1.103 — 레지스트리 서빙을 끝내 `shadcn add @maria/*` 와 레지스트리 토큰은 쓰지 않는다).
 ```bash
-# components.json 의 registries 에 @maria 항목(주소·인증 설정)을 추가한다. 값은 maria-ui RUNBOOK.md §2 를 따른다.
-# 토큰 원문을 명령줄에 붙여넣지 않는다(세션 로그에 남는다). $T 는 maria-ui RUNBOOK.md §2 대로
-# 토큰 파일에서 읽은 값이다.
-MARIA_UI_TOKEN=$T pnpm dlx shadcn@4.10.0 add @maria/theme        # 토큰 (버전 고정 — maria-ui AGENTS.md)
-MARIA_UI_TOKEN=$T pnpm dlx shadcn@4.10.0 add @maria/brand-logo   # 워드마크 로고
+cp <maria-ui>/registry/tokens/design-tokens.css <앱>/styles/design-tokens.css      # 토큰 (이 repo tokens/ 와 byte 동일)
+cp <maria-ui>/registry/components/BrandLogo.tsx <앱>/components/BrandLogo.tsx     # 워드마크 로고
+shasum -a 256 <maria-ui>/registry/components/BrandLogo.tsx <앱>/components/BrandLogo.tsx   # 두 값이 같아야 한다
 ```
-토큰 발급/원문 보관·접근 검증은 `dyshin-maria/maria-ui`의 `RUNBOOK.md`. 항목 대장 = maria-ui
+앱 안의 정확한 자리와 받는 앱은 maria-ui 검사 설정의 `targets`·`required`, 절차와 앱이 처음 받는 항목의 확인 목록(딸린 부품·npm 의존 버전·
+`@theme` 별칭·`theme`·`icon`)은 maria-ui `AGENTS.md` 3번이다. 항목 대장 = maria-ui
 `registry.json`(헤더·로그인 프리미티브·모달·신청 플로우·로그아웃·라이트박스 등 — v1.29 §1-11).
 설치본은 정본과 byte 동일 의무가 있고 ui-audit canonical 검사가 강제한다(§1-11 1).
 
@@ -3364,16 +3365,14 @@ MARIA_UI_TOKEN=$T pnpm dlx shadcn@4.10.0 add @maria/brand-logo   # 워드마크 
 > `--bg-ivory` 의 구체값을 정본과 대조한다(스케일 변형 `--maria-green-700` 등은 대상 아님).
 > 라이브 쪽이 확정 판정 — static 은 배포 전에 잡는 층이다.
 
-## 7. 비상 fallback (레지스트리 접근 불가 시)
+## 7. 비상 fallback (maria-ui 저장소 접근 불가 시)
 
-`@maria` 레지스트리는 인증 게이트(private)다. 토큰 만료·장애·긴급 hotfix로 접근이 막히면:
-1. 이 repo `tokens/design-tokens.css`를 직접 복사(레지스트리 없이도 토큰 확보).
+설치는 maria-ui 저장소(비공개)의 정본 직접 복사다(§4 · v1.103). 그 저장소에 접근할 수 없거나 긴급 hotfix 로 기다릴 수 없으면:
+1. 이 repo `tokens/design-tokens.css`를 직접 복사(maria-ui 없이도 토큰 확보 — maria-ui 사본과 byte 동일).
 2. 헤더는 maria-ui 저장소(비공개 — 접근 권한 필요)의 정본 소스를 그대로 복사한다: 본체 `registry/components/AppHeaderShell.tsx` + 그 본체가 불러오는
    `BrandLogo.tsx`, Clerk 감싸개를 쓰는 앱은 `AppHeader.tsx` 와 `registry.json` 의 그 항목 `registryDependencies` 가 가리키는 파일까지(`UserMenu.tsx` 등).
    로그인은 본 문서 §3 코드를 카피한다. `internal-service-header-v1.md` §4 코드는 시각 규칙을 읽기 위한 참조라 props 계약이 다르다 — 붙여 쓰지 않는다(v1.100).
-3. 레지스트리 토큰 복구는 maria-ui `RUNBOOK.md`.
-
-→ **레지스트리가 막혀도 이 repo(토큰·공용 CSS·규칙)와 maria-ui 저장소 소스(부품 — 비공개라 접근 권한이 있어야 한다)가 있으면 수동으로 일관성 적용 가능.**
+→ **이 repo(토큰·공용 CSS·규칙)는 언제나 받을 수 있고, 부품은 maria-ui 저장소 소스(비공개라 접근 권한이 있어야 한다)가 있어야 일관성을 지킬 수 있다.**
 
 ## 8. 예외 (v1.39, 2026-08-26 — hub 페이지 제목 예외 폐지 · **v1.79, 2026-11-25 — 존치 기준 · 「예외」 예약어 · 검사 설정 열 · 표 4행 → 2행**)
 
@@ -3425,6 +3424,8 @@ ui-audit 이 매 회차 WARN 을 냈다(2026-07-31 조사).
 
 ## 9. 변경 이력
 
+- **v1.103 (2026-12-21)**: **§4 설치 = 정본 직접 복사 하나**(규칙 변경 0 · 종합 점검 판 10 카드 2). 레지스트리 서빙을 끝내기로 해 §4 의 `shadcn add @maria/*`·토큰 설치 예시를
+  정본 파일 직접 복사 + `shasum` 대조로 바꾸고, §7 비상 절차를 「maria-ui 저장소 접근 불가 시」로 고쳤다(레지스트리 토큰 복구 항목 삭제). 같은 묶음 = 헤더 문서 v1.15 · AGENTS.md.
 - **v1.102 (2026-12-18)**: **공개 저장소의 내부 경로 서술 축약**(규칙 변경 0 · 종합 점검 판 8 마6 M-469). 내부 창고·인계 문서 경로, 판단 페이지 링크, 관리·공개 API 경로,
   토큰 화면 경로, 인증 게이트 구조 설명, 레지스트리 주소를 「내부 문서」 같은 일반 표현으로 바꿨다. 크기·간격·색·대비 수치와 필수/권장/금지 문장은 그대로다.
   §4 설치 예시의 `components.json` 주석은 한 줄로 줄이고 설치 명령 두 줄은 남겼다. 같은 묶음 = 헤더 문서 v1.14 · AGENTS.md · copy-style-notice ·
