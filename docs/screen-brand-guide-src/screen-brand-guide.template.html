@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>브랜드 가이드 · 화면 v1.3</title>
+<title>브랜드 가이드 · 화면 v1.4</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 {{TOKENS_CSS}}
 {{BASE_CSS}}
-/* ── 브랜드 가이드 · 화면 v1.3 — 문서 override (tokens → document-base → 여기) ── */
+/* ── 브랜드 가이드 · 화면 v1.4 — 문서 override (tokens → document-base → 여기) ── */
 /* 임베드 폰트 = design-system/assets/fonts/pretendard/maria-doc-sans-subset.woff2 (Pretendard v1.3.9 variable 서브셋).
    OFL 예약 글꼴명 때문에 개명 — assets/fonts/pretendard/README.md 참조 */
 @font-face{font-family:"Maria Doc Sans";src:url(data:font/woff2;base64,{{FONT_B64}}) format("woff2");font-weight:100 900;font-display:swap}
@@ -19,7 +19,7 @@ html{background:var(--bg-ivory)}
 /* 표지 = base v1.2 opt-in `.cover`(document-base.css 「표지」 — 전면 그린·첫 장 여백 0·쪽 번호 없음). 이 문서 고유 = 표지 차례 .toc */
 .doc .cover .toc{margin-top:48px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(2,1fr);gap:8px 32px;font-size:14px}   /* 세로로 읽힌다 — 가로 흐름이면 00·01 이 한 줄에 온다 */
 .doc .cover .toc div{display:grid;grid-template-columns:32px 1fr;gap:8px}
-.doc .cover .toc span{color:var(--maria-green-300);font-variant-numeric:tabular-nums}
+.doc .cover .toc span{font-variant-numeric:tabular-nums}   /* 번호 색 = 옆 글과 같다(base v1.4) */
 
 /* 등급 배지 — base .tag(각진 12px) 위에 세 등급. must/fyi 는 채움이라 테두리를 없앤다 */
 .tag.must{background:var(--maria-green);color:var(--bg-default);border-color:transparent}
@@ -94,7 +94,7 @@ html{background:var(--bg-ivory)}
   <h1>화면</h1>
   <p class="sub">예약 · 문진 · 진료 화면을 만드는 협력사와 사내 개발을 위한 기준</p>
   <div class="meta">
-    <div><b>버전</b>v1.3 · 2026-12-14</div>
+    <div><b>버전</b>v1.4 · 2026-12-24</div>
     <div><b>발행</b>마리아의료재단 CX부</div>
     <div><b>대상</b>화면 제작 협력사 · 사내 개발</div>
   </div>
@@ -651,7 +651,7 @@ html{background:var(--bg-ivory)}
 <footer>
   <div>
     <p><b>마리아의료재단 CX부</b></p>
-    <p>브랜드 가이드 · 화면 v1.3 · 2026-12-14</p>
+    <p>브랜드 가이드 · 화면 v1.4 · 2026-12-24</p>
   </div>
   <svg class="wm" viewBox="0 0 496.027 149.266" role="img" aria-label="MARIA"><use href="#wm"/></svg>
 </footer>

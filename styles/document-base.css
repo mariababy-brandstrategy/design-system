@@ -1,5 +1,5 @@
 /*
- * 마리아 디자인 시스템 — 공용 문서 스타일시트 (document-base) v1.3 · 2026-12-03 (v1.3 = 표 칠 칸 `.tint` · web-ui v1.91 §1-10 「표 칸 여백」)
+ * 마리아 디자인 시스템 — 공용 문서 스타일시트 (document-base) v1.4 · 2026-12-24 (v1.4 = 절 번호의 색을 제목과 같게)
  *
  * 무엇인가: 토큰을 소비하는 정적 문서(브라우저로 읽고 A4 로 인쇄하는 HTML→PDF)의 공용 규칙.
  *   사내 웹 UI 5단계 계약(AGENTS.md 「문서를 고칠 때」)의 대상이 아니다 — 범위는 AGENTS.md 「문서 레이어」 절.
@@ -29,6 +29,9 @@
  *   쪽 번호는 `@page` 여백 상자(`@bottom-right`, 크롬 131+·문서 생성은 153 실측)에 12px muted 숫자, 표지는 이름 붙인 페이지(`page:cover`)로 여백 0 + 번호 없음
  *   (종전 템플릿마다 두던 `@page :first{margin:0}` 을 대체 — 표지 없는 문서(약식판)에는 첫 쪽에도 번호가 붙는다) ·
  *   세 가이드가 각자 복제하던 표지 밴드 `.cover`(워드마크·시리즈 소라벨·권 이름·부제·meta·status)를 opt-in 기구로 승격, 문서 차이(워드마크 폭·차례·meta 열 비율)만 override 로 남긴다.
+ * v1.3 = 2026-12-03 표 칠 칸 `.tint`(web-ui v1.91 §1-10 「표 칸 여백」).
+ * v1.4 = 2026-12-24 절 번호의 색 = 제목과 같은 색(사용자 결정 2026-12-24). muted 는 번호가 14px 이름표이던 v1.0 의 값이 v1.1 에서 크기·굵기만 제목과 맞출 때
+ *   남은 것이다. 구분은 마침표와 gap 12 가 맡는다. 어두운 면 위의 절 머리·표지 차례도 번호와 글을 같은 색(--text-on-dark)으로 둔다.
  */
 
 /* ── 루트 ─────────────────────────────────────────────── */
@@ -75,11 +78,11 @@
 .doc section{padding-top:56px}
 .doc section+section{border-top:1px solid var(--maria-green-100);margin-top:56px}
 /* 절 머리 = [번호] [제목] / [리드]. 절 번호는 독자가 인용할 때 부르는 식별자("3절")이지 장식이 아니다 — 표기는 "자연수." 하나(마크업 `<span class="no">3.</span>`,
-   조립기가 검사한다). 서문·부록성 절은 빈 span. 제목과의 구분 = 색(muted) + 마침표, 크기·굵기는 제목과 같다(14px 회색 번호가 72px 열에서 떨어진 점처럼
-   읽히던 v1.0 을 사용자 판정 2026-09-10·09-22 로 고침). 열은 내용 폭(auto) — "1."과 "10."의 8px 차이는 절이 쪽 단위라 나란히 보이지 않는다.
+   조립기가 검사한다). 서문·부록성 절은 빈 span. 크기·굵기·색 모두 제목과 같고, 구분은 마침표와 간격이 맡는다(14px 회색 번호가 72px 열에서 떨어진 점처럼
+   읽히던 v1.0 을 사용자 판정 2026-09-10·09-22 로 고침 · 색은 2026-12-24 v1.4). 열은 내용 폭(auto) — "1."과 "10."의 8px 차이는 절이 쪽 단위라 나란히 보이지 않는다.
    gap 12 = 마침표 뒤 단어 간격으로 읽히는 값(16·12·8 렌더 비교). 리드는 제목 시작선(2열). */
 .doc .sec-head{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;margin-bottom:28px}
-.doc .sec-head .no{font-size:30px;font-weight:600;letter-spacing:-.025em;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.doc .sec-head .no{font-size:30px;font-weight:600;letter-spacing:-.025em;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .doc .sec-head h2{font-size:30px;font-weight:600;letter-spacing:-.025em}
 .doc .sec-head .lead{grid-column:2;font-size:18px;color:var(--text-body);margin-top:6px}   /* 줄 폭 캡 없음 — 인쇄 판면(170mm=642px)이 옛 62ch 캡(665px)보다 좁아 캡이 무효였고, 화면에선 "우측 여백을 남기고 자른다"는 사용자 지적(2026-09-10) */
 /* 번호 없는 절: 번호 열을 접어 제목이 왼끝에 온다(빈 열 + gap 만큼 밀리던 것 방지) */
